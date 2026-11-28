@@ -506,6 +506,97 @@ const NAV_LINKS = [
   { href: "pages.html", label: "Feed AI", key: "pages", need: "developer", icon: "🤖" },
 ];
 
+// Multi-language brochure catalog available in public/docs
+const BROCHURE_LANGUAGES = [
+  {
+    key: "en-full",
+    label: "English",
+    sublabel: "Full · 4 Pages",
+    native: "English",
+    badge: "Full Edition",
+    file: "docs/BIAAC_2027_All_Page_Final.pdf",
+    downloadName: "BIAAC_2027_Convention_Brochure_English_Full.pdf",
+    pages: [
+      { src: "img/brochure/page-1.jpg", alt: "BIAAC 2027 convention brochure, page 1" },
+      { src: "img/brochure/page-2.jpg", alt: "BIAAC 2027 convention brochure, page 2" },
+      { src: "img/brochure/page-3.jpg", alt: "BIAAC 2027 convention brochure, page 3" },
+      { src: "img/brochure/page-4.jpg", alt: "BIAAC 2027 convention brochure, page 4" },
+    ],
+  },
+  {
+    key: "en-a4",
+    label: "English",
+    sublabel: "A4 Flyer",
+    native: "English",
+    badge: "A4 Flyer",
+    file: "docs/BIAAC_2027_A4_English.pdf",
+    downloadName: "BIAAC_2027_Brochure_A4_English.pdf",
+    pages: [
+      { src: "img/brochure/a4-english.jpg", alt: "BIAAC 2027 flyer English" },
+    ],
+  },
+  {
+    key: "kn",
+    label: "Kannada",
+    sublabel: "A4 Flyer",
+    native: "ಕನ್ನಡ",
+    badge: "A4 Flyer",
+    file: "docs/BIAAC_2027_A4_Kannada.pdf",
+    downloadName: "BIAAC_2027_Brochure_A4_Kannada.pdf",
+    pages: [
+      { src: "img/brochure/a4-kannada.jpg", alt: "BIAAC 2027 flyer Kannada (ಕನ್ನಡ)" },
+    ],
+  },
+  {
+    key: "hi",
+    label: "Hindi",
+    sublabel: "A4 Flyer",
+    native: "हिन्दी",
+    badge: "A4 Flyer",
+    file: "docs/BIAAC_2027_A4_Hindi.pdf",
+    downloadName: "BIAAC_2027_Brochure_A4_Hindi.pdf",
+    pages: [
+      { src: "img/brochure/a4-hindi.jpg", alt: "BIAAC 2027 flyer Hindi (हिन्दी)" },
+    ],
+  },
+  {
+    key: "ta",
+    label: "Tamil",
+    sublabel: "A4 Flyer",
+    native: "தமிழ்",
+    badge: "A4 Flyer",
+    file: "docs/BIAAC_2027_A4_Tamil.pdf",
+    downloadName: "BIAAC_2027_Brochure_A4_Tamil.pdf",
+    pages: [
+      { src: "img/brochure/a4-tamil.jpg", alt: "BIAAC 2027 flyer Tamil (தமிழ்)" },
+    ],
+  },
+  {
+    key: "te",
+    label: "Telugu",
+    sublabel: "A4 Flyer",
+    native: "తెలుగు",
+    badge: "A4 Flyer",
+    file: "docs/BIAAC_2027_A4_Telugu.pdf",
+    downloadName: "BIAAC_2027_Brochure_A4_Telugu.pdf",
+    pages: [
+      { src: "img/brochure/a4-telugu.jpg", alt: "BIAAC 2027 flyer Telugu (తెలుగు)" },
+    ],
+  },
+  {
+    key: "ml",
+    label: "Malayalam",
+    sublabel: "A4 Flyer",
+    native: "മലയാളം",
+    badge: "A4 Flyer",
+    file: "docs/BIAAC_2027_A4_Malayalam.pdf",
+    downloadName: "BIAAC_2027_Brochure_A4_Malayalam.pdf",
+    pages: [
+      { src: "img/brochure/a4-malayalam.jpg", alt: "BIAAC 2027 flyer Malayalam (മലയാളം)" },
+    ],
+  },
+];
+
 function renderNav(active, opts) {
   // opts.links === false renders the shell only (brand, theme, profile).
   // Used by the forced password-setup screen: offering links the setup guard
@@ -580,20 +671,53 @@ function renderNav(active, opts) {
     : `<div class="brochure-dialog" id="brochureDialog" role="dialog" aria-modal="true" aria-labelledby="brochureTitle" aria-hidden="true">
         <section class="brochure-sheet" id="brochureSheet" tabindex="-1">
           <header class="brochure-bar">
-            <div><span class="brochure-kicker">BIAAC 2027</span><h2 id="brochureTitle">Convention brochure</h2></div>
+            <div>
+              <span class="brochure-kicker">BIAAC 2027 · CONVENTION BROCHURE</span>
+              <h2 id="brochureTitle">Official Brochure &amp; Flyers</h2>
+            </div>
             <div class="brochure-actions">
-              <a class="brochure-download" href="docs/BIAAC_2027_All_Page_Final.pdf" download>Download <span aria-hidden="true">↓</span></a>
+              <a class="brochure-open-tab" id="brochureOpenTabBtn" href="${BROCHURE_LANGUAGES[0].file}" target="_blank" rel="noopener" title="Open in new tab" aria-label="Open PDF in new tab">
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a class="brochure-download" id="brochureDownloadBtn" href="${BROCHURE_LANGUAGES[0].file}" download="${BROCHURE_LANGUAGES[0].downloadName}">
+                Download <span id="brochureDlLang">English</span> <span aria-hidden="true">↓</span>
+              </a>
               <button class="brochure-close" type="button" aria-label="Close brochure">×</button>
             </div>
           </header>
-          <div class="brochure-reader">
-            <iframe src="docs/BIAAC_2027_All_Page_Final.pdf" title="BIAAC 2027 convention brochure"></iframe>
-            <div class="brochure-mobile-pages" aria-label="BIAAC 2027 convention brochure pages">
-              <img src="img/brochure/page-1.jpg" alt="BIAAC 2027 convention brochure, page 1" fetchpriority="high">
-              <img src="img/brochure/page-2.jpg" alt="BIAAC 2027 convention brochure, page 2" loading="lazy">
-              <img src="img/brochure/page-3.jpg" alt="BIAAC 2027 convention brochure, page 3" loading="lazy">
-              <img src="img/brochure/page-4.jpg" alt="BIAAC 2027 convention brochure, page 4" loading="lazy">
+          <div class="brochure-lang-strip" role="tablist" aria-label="Choose brochure language">
+            <span class="brochure-lang-lbl" aria-hidden="true">🌐 Language:</span>
+            <div class="brochure-lang-scroller" id="brochureLangScroller">
+              ${BROCHURE_LANGUAGES.map(
+                (b, i) => `
+                <button class="brochure-lang-tab ${i === 0 ? "active" : ""}" type="button" role="tab"
+                        aria-selected="${i === 0 ? "true" : "false"}"
+                        data-brochure-lang="${b.key}"
+                        title="${escapeHtml(b.native)} (${escapeHtml(b.label)}) — ${escapeHtml(b.badge)}">
+                  <span class="bl-native">${escapeHtml(b.native)}</span>
+                  <span class="bl-sub">${escapeHtml(b.sublabel)}</span>
+                </button>
+              `
+              ).join("")}
             </div>
+          </div>
+          <div class="brochure-reader">
+            <iframe id="brochureIframe" src="${BROCHURE_LANGUAGES[0].file}" title="BIAAC 2027 convention brochure"></iframe>
+            <div class="brochure-mobile-pages" id="brochureMobilePages" aria-label="BIAAC 2027 convention brochure pages">
+              ${BROCHURE_LANGUAGES[0].pages
+                .map(
+                  (p, idx) =>
+                    `<img src="${p.src}" alt="${escapeHtml(p.alt)}" ${
+                      idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'
+                    }>`
+                )
+                .join("")}
+            </div>
+          </div>
+          <div class="brochure-mobile-footer" id="brochureMobileFooter">
+            <a class="brochure-mobile-dl" id="brochureMobileDl" href="${BROCHURE_LANGUAGES[0].file}" download="${BROCHURE_LANGUAGES[0].downloadName}">
+              Download ${escapeHtml(BROCHURE_LANGUAGES[0].native)} PDF ↓
+            </a>
           </div>
         </section>
       </div>`;
@@ -733,7 +857,7 @@ function paintNav(active, opts) {
   // melts away leaving logo + menu; back at the top it breathes back in.
   // (The class is harmless on desktop — only the ≤720px styles react to it.)
   // The brochure flies out of the nav link, then settles into a dedicated
-  // reading surface. Its header stays fixed while the PDF has its own scroll.
+  // reading surface with language switching across all available editions.
   const brochureDialog = document.getElementById("brochureDialog");
   if (brochureDialog) {
     const brochureSheet = document.getElementById("brochureSheet");
@@ -743,26 +867,117 @@ function paintNav(active, opts) {
       document.body.classList.remove("brochure-open");
       if (document.__brochureTrigger) document.__brochureTrigger.focus();
     };
-    const openBrochure = (trigger) => {
-      const r = trigger.getBoundingClientRect();
+
+    const switchBrochureLanguage = (langKey) => {
+      const item = BROCHURE_LANGUAGES.find((b) => b.key === langKey) || BROCHURE_LANGUAGES[0];
+
+      // Update tabs in the scroller
+      brochureDialog.querySelectorAll(".brochure-lang-tab").forEach((tab) => {
+        const isSelected = tab.getAttribute("data-brochure-lang") === item.key;
+        tab.classList.toggle("active", isSelected);
+        tab.setAttribute("aria-selected", isSelected ? "true" : "false");
+        if (isSelected) {
+          tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
+      });
+
+      // Update Download button & open-tab button
+      const dlBtn = document.getElementById("brochureDownloadBtn");
+      if (dlBtn) {
+        dlBtn.href = item.file;
+        dlBtn.setAttribute("download", item.downloadName);
+        const dlLang = document.getElementById("brochureDlLang");
+        if (dlLang) dlLang.textContent = item.label;
+      }
+      const openTabBtn = document.getElementById("brochureOpenTabBtn");
+      if (openTabBtn) {
+        openTabBtn.href = item.file;
+        openTabBtn.setAttribute("title", `Open ${item.label} PDF in new tab`);
+      }
+
+      const mobDl = document.getElementById("brochureMobileDl");
+      if (mobDl) {
+        mobDl.href = item.file;
+        mobDl.setAttribute("download", item.downloadName);
+        mobDl.textContent = `Download ${item.native} (${item.label}) PDF ↓`;
+      }
+
+      // Update Desktop iframe
+      const iframe = document.getElementById("brochureIframe");
+      if (iframe && iframe.getAttribute("src") !== item.file) {
+        iframe.src = item.file;
+        iframe.title = `BIAAC 2027 convention brochure — ${item.label}`;
+      }
+
+      // Update Mobile page images
+      const mobilePages = document.getElementById("brochureMobilePages");
+      if (mobilePages) {
+        mobilePages.innerHTML = item.pages
+          .map(
+            (p, idx) =>
+              `<img src="${p.src}" alt="${escapeHtml(p.alt)}" ${
+                idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'
+              }>`
+          )
+          .join("");
+        mobilePages.scrollTop = 0;
+      }
+
+      try {
+        localStorage.setItem("biaac_brochure_lang", item.key);
+      } catch (e) {}
+    };
+
+    const openBrochure = (trigger, specificLang) => {
+      const r = (trigger && typeof trigger.getBoundingClientRect === "function")
+        ? trigger.getBoundingClientRect()
+        : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
       brochureSheet.style.setProperty("--brochure-x", (r.left + r.width / 2 - innerWidth / 2) + "px");
       brochureSheet.style.setProperty("--brochure-y", (r.top + r.height / 2 - innerHeight / 2) + "px");
       document.__brochureTrigger = trigger;
       brochureDialog.classList.add("open");
       brochureDialog.setAttribute("aria-hidden", "false");
       document.body.classList.add("brochure-open");
+
+      // Close mobile burst menu if open
+      const ov = document.getElementById("navOverlay");
+      const nt = document.getElementById("navToggle");
+      if (ov) ov.classList.remove("open");
+      if (nt) {
+        nt.classList.remove("open");
+        nt.setAttribute("aria-expanded", "false");
+      }
+
+      let targetLang = specificLang || (trigger && trigger.getAttribute && trigger.getAttribute("data-brochure-lang"));
+      if (!targetLang) {
+        try {
+          targetLang = localStorage.getItem("biaac_brochure_lang");
+        } catch (e) {}
+      }
+      switchBrochureLanguage(targetLang || "en-full");
       brochureSheet.focus({ preventScroll: true });
     };
-    document.querySelectorAll('.nav a[href*="docs/BIAAC_2027"], #navOverlay a[href*="docs/BIAAC_2027"]').forEach((a) =>
+
+    // Tab buttons event delegation
+    brochureDialog.querySelectorAll(".brochure-lang-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        switchBrochureLanguage(tab.getAttribute("data-brochure-lang"));
+      });
+    });
+
+    document.querySelectorAll('.nav a[href*="docs/BIAAC_2027"], #navOverlay a[href*="docs/BIAAC_2027"], [data-brochure], a[href="#brochure"]').forEach((a) =>
       a.addEventListener("click", (e) => {
         e.preventDefault();
-        openBrochure(a);
+        openBrochure(a, a.getAttribute("data-brochure-lang"));
       })
     );
     brochureDialog.querySelector(".brochure-close").addEventListener("click", closeBrochure);
     brochureDialog.addEventListener("click", (e) => {
       if (e.target === brochureDialog) closeBrochure();
     });
+
+    window.openBrochure = openBrochure;
+    window.switchBrochureLanguage = switchBrochureLanguage;
   }
 
   const navBar = holder.querySelector(".nav");

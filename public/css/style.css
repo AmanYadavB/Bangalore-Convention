@@ -3577,29 +3577,121 @@ body.brochure-open { overflow: hidden; }
 .brochure-bar h2 { margin: 1px 0 0; font-size: 17px; }
 .brochure-actions { display: flex; align-items: center; gap: 9px; }
 .brochure-download, .brochure-close { min-height: 38px; border: 1px solid var(--border); border-radius: 9px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
-.brochure-download { display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; background: var(--accent); border-color: var(--accent); color: #fff; }
+.brochure-download { display: inline-flex; align-items: center; gap: 7px; padding: 0 14px; background: var(--accent); border-color: var(--accent); color: #fff; text-decoration: none; }
 .brochure-download:hover { color: #fff; filter: brightness(1.06); }
+.brochure-open-tab {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; min-height: 38px; border: 1px solid var(--border); border-radius: 9px;
+  background: var(--card); color: var(--text); font-size: 15px; text-decoration: none;
+  cursor: pointer; transition: all .15s ease;
+}
+.brochure-open-tab:hover { border-color: var(--accent); color: var(--accent); }
 .brochure-close { width: 38px; padding: 0; background: var(--card); color: var(--text); font-size: 24px; line-height: 1; }
+
+/* Language selector strip in the brochure viewer */
+.brochure-lang-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  flex: 0 0 auto;
+}
+.brochure-lang-strip::-webkit-scrollbar { display: none; }
+
+.brochure-lang-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.brochure-lang-scroller {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.brochure-lang-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 85%, var(--border));
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .16s ease;
+  user-select: none;
+}
+.brochure-lang-tab:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--card) 70%, var(--accent) 30%);
+}
+.brochure-lang-tab.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 36%, transparent);
+}
+.brochure-lang-tab .bl-native {
+  font-weight: 700;
+  font-size: 13px;
+}
+.brochure-lang-tab .bl-sub {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.82;
+}
+.brochure-lang-tab.active .bl-sub {
+  color: #fff;
+  opacity: 0.92;
+}
+
 .brochure-reader { min-height: 0; flex: 1; background: #52565d; }
 .brochure-reader iframe { display: block; width: 100%; height: 100%; border: 0; }
 .brochure-mobile-pages { display: none; }
+.brochure-mobile-footer { display: none; }
 
 @media (max-width: 560px) {
   .brochure-dialog { padding: 0; }
   .brochure-sheet { width: 100%; height: 100%; border: 0; border-radius: 0; }
-  .brochure-bar { padding-left: 13px; gap: 8px; }
-  .brochure-download { padding: 0 9px; }
-  /* iOS Safari and several Android in-app browsers do not support PDF
-     plugins in iframes. These lightweight page images keep the brochure
-     scrollable inside the popup rather than sending the visitor away. */
+  .brochure-bar { padding: 10px 12px; gap: 8px; }
+  .brochure-kicker { font-size: 9px; letter-spacing: 1px; }
+  .brochure-bar h2 { font-size: 14.5px; }
+  .brochure-download { padding: 0 10px; font-size: 11.5px; }
+  .brochure-open-tab { display: none; }
+  .brochure-lang-strip { padding: 8px 10px; gap: 6px; }
+  .brochure-lang-lbl { display: none; }
+  .brochure-lang-tab { padding: 5px 11px; font-size: 12px; gap: 4px; }
+  .brochure-lang-tab .bl-native { font-size: 12px; }
+  .brochure-lang-tab .bl-sub { font-size: 10px; }
+  /* iOS Safari and Android in-app browsers do not support PDF plugins in iframes.
+     These high-res page images keep the brochure readable inside the popup. */
   .brochure-reader iframe { display: none; }
   .brochure-mobile-pages {
     display: flex;
+    flex: 1;
     height: 100%;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
     overflow-y: auto;
-    padding: 10px;
+    padding: 12px 12px 68px;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
   }
@@ -3608,8 +3700,114 @@ body.brochure-open { overflow: hidden; }
     width: 100%;
     height: auto;
     background: #fff;
+    border-radius: 8px;
     box-shadow: 0 3px 14px rgba(0, 0, 0, .25);
   }
+  .brochure-mobile-footer {
+    display: block;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 10px 14px;
+    background: color-mix(in srgb, var(--card) 95%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    z-index: 5;
+    text-align: center;
+  }
+  .brochure-mobile-dl {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+}
+
+/* ---- Multi-language brochure showcase cards on About / Info pages ---- */
+.brochure-card-feature {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 16px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.bcf-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brochure-lang-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.brochure-lang-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--card) 96%, var(--border));
+  transition: all .18s ease;
+}
+.brochure-lang-item:hover {
+  border-color: var(--accent);
+  background: var(--card);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+.bli-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.bli-native {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+.bli-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+}
+.bli-en {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.bli-actions {
+  display: flex;
+  gap: 8px;
+}
+.bli-actions .btn {
+  flex: 1;
+  padding: 6px 10px;
+  font-size: 12px;
+  text-align: center;
+  justify-content: center;
 }
 
 .pb-card:hover {

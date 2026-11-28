@@ -27,6 +27,8 @@ export const FACTS = {
   withoutStay: "The 'No Stay – Full Event' category includes all three convention days and meals except breakfast, but does not include accommodation.",
   registerVia:
     "To register: Register page on this site, or I can book it right here in this chat.",
+  brochure:
+    "Convention brochures and flyers are available on the website in 6 languages: English (full 4-page brochure and single-page A4 flyer), Kannada (ಕನ್ನಡ), Hindi (हिन्दी), Tamil (தமிழ்), Telugu (తెలుగు), and Malayalam (മലയാളം). Visitors can view or download any of them by clicking 'Brochure' in the top navigation or on the About page.",
   aa: { founded: 1935, bigBookYear: 1939 },
   venue: {
     name: "RG Royal Hotel",
@@ -81,6 +83,7 @@ export function factsPromptBlock(managedFacts = []) {
     `- ${FACTS.meals} Sessions are included for the day(s) each category covers.`,
     `- ${FACTS.withoutStay}`,
     `- ${FACTS.registerVia}`,
+    `- Brochures & flyers: ${FACTS.brochure}`,
     `- Payment terms: Attendees can pay in full or pay a 30% advance booking payment. 30% booking deadline: ${FACTS.paymentTerms.advanceDeadline}. Full registration deadline: ${FACTS.paymentTerms.fullRegistrationDeadline}.`,
     `- Cancellation and transfer policy: ${FACTS.paymentTerms.cancellation}`,
   ];
