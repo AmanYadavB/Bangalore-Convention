@@ -17,6 +17,9 @@ binding = "CONVENTION_DB"
 database_name = "convention-staging"
 database_id = "c8ae9de5-a10e-425f-b3ef-ba5b4a83bb54"
 
+[triggers]
+crons = ["*/10 * * * *"]
+
 [vars]
 ENVIRONMENT = "staging"
 AUTH_ORIGIN = "https://bangalore-convention-staging.amankumaryadavasasmd.workers.dev"

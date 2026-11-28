@@ -3362,27 +3362,47 @@ async function runChristmasEmailBlast(env, ist, today, hhmm) {
   const siteUrl = env.SITE_ORIGIN || env.AUTH_ORIGIN || "https://biaac.com";
 
   if (isStaging(env)) {
-    if (today !== "2026-11-29" || hhmm < "03:00") return { ok: true, skipped: true };
-    const sentKey = "xmas:staging:2026-11-29";
-    if (await env.CONVENTION_KV.get(sentKey)) return { ok: true, skipped: true };
-    await env.CONVENTION_KV.put(sentKey, "1", { expirationTtl: 60 * 60 * 24 * 7 });
-
-    const regs = await listRegistrations(env);
-    const seen = new Set();
-    let sent = 0;
-    for (const r of regs) {
+    if (today !== "2026-11-29" || hhmm < "03:45" || hhmm > "05:00") {
+      return { ok: true, skipped: true };
+    }
+    const testRecipients = [
+      { email: "amankumaryadavasasmd@gmail.com", name: "Aman" },
+      { email: "amankumaryadav96250@gmail.com", name: "Aman" },
+    ];
+    const unsent = [];
+    for (const r of testRecipients) {
       const email = normalizeEmail(r.email);
-      if (!isValidEmail(email) || seen.has(email) || !stagingMailAllowed(env, email)) continue;
-      seen.add(email);
-      const mail = buildChristmasInviteEmail(r.name, siteUrl);
-      const res = await sendMail(env, email, mail.subject, mail.html, {
-        toName: r.name || "",
+      if (!stagingMailAllowed(env, email)) continue;
+      if (!(await env.CONVENTION_KV.get("xmas:staging:2026-11-29:" + email))) {
+        unsent.push({ email, name: r.name });
+      }
+    }
+    if (unsent.length === 0) return { ok: true, env: "staging", done: true, sent: 0 };
+
+    // Same randomness as prod: Fisher-Yates shuffle + random batch count per tick
+    for (let i = unsent.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [unsent[i], unsent[j]] = [unsent[j], unsent[i]];
+    }
+    const batchSize = 1 + Math.floor(Math.random() * unsent.length);
+    const batch = unsent.slice(0, batchSize);
+
+    let sent = 0;
+    for (const recipient of batch) {
+      const mail = buildChristmasInviteEmail(recipient.name, siteUrl);
+      const res = await sendMail(env, recipient.email, mail.subject, mail.html, {
+        toName: recipient.name,
         fromName: "BIAAC 2027 — Santa Helper",
         text: mail.text,
       });
-      if (res.ok) sent++;
+      if (res.ok) {
+        sent++;
+        await env.CONVENTION_KV.put("xmas:staging:2026-11-29:" + recipient.email, "1", {
+          expirationTtl: 60 * 60 * 24 * 7,
+        });
+      }
     }
-    return { ok: true, env: "staging", sent };
+    return { ok: true, env: "staging", sent, remaining: Math.max(0, unsent.length - sent) };
   }
 
   if (!isProduction(env)) return { ok: true, skipped: true };
