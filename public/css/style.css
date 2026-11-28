@@ -3588,80 +3588,84 @@ body.brochure-open { overflow: hidden; }
 .brochure-open-tab:hover { border-color: var(--accent); color: var(--accent); }
 .brochure-close { width: 38px; padding: 0; background: var(--card); color: var(--text); font-size: 24px; line-height: 1; }
 
-/* Language selector strip in the brochure viewer */
-.brochure-lang-strip {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 18px;
-  background: var(--card);
-  border-bottom: 1px solid var(--border);
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  flex: 0 0 auto;
-}
-.brochure-lang-strip::-webkit-scrollbar { display: none; }
 
-.brochure-lang-lbl {
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: var(--muted);
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+/* ── Language Picker Popup ───────────────────────────────────────────────── */
+.lang-picker {
+  position: fixed; inset: 0; z-index: 90;
+  display: grid; place-items: center; padding: 20px;
+  background: color-mix(in srgb, var(--bg) 75%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .2s ease, visibility 0s linear .2s;
 }
-
-.brochure-lang-scroller {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
+.lang-picker.open {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity .2s ease;
 }
-
-.brochure-lang-tab {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
+.lang-picker-card {
+  position: relative;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 22px; padding: 32px;
+  box-shadow: 0 24px 72px rgba(0,0,0,.35);
+  text-align: center; max-width: 440px; width: 100%;
+  transform: scale(.88) translateY(16px); opacity: 0;
+  transition: transform .4s cubic-bezier(.2,1.4,.4,1), opacity .22s ease;
+}
+.lang-picker.open .lang-picker-card { transform: none; opacity: 1; }
+.lang-picker-kicker {
+  display: block; font-size: 11px; font-weight: 800;
+  letter-spacing: 1.4px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 8px;
+}
+.lang-picker-heading { font-size: 20px; margin: 0 0 6px; }
+.lang-picker-sub { font-size: 13px; color: var(--muted); margin: 0 0 22px; }
+.lang-picker-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+}
+.lang-pick-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 14px 10px; border-radius: 14px;
+  border: 1.5px solid var(--border);
   background: color-mix(in srgb, var(--card) 85%, var(--border));
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all .16s ease;
-  user-select: none;
+  cursor: pointer; font: inherit; transition: border-color .16s ease, background .16s ease;
+  opacity: 0; transform: scale(0.6);
+  animation: langBtnPop .38s cubic-bezier(.2,1.5,.4,1) forwards;
+  animation-delay: calc(var(--i) * 50ms);
+  animation-play-state: paused;
 }
-.brochure-lang-tab:hover {
+.lang-picker.open .lang-pick-btn { animation-play-state: running; }
+@keyframes langBtnPop { to { opacity: 1; transform: none; } }
+.lang-pick-btn:hover {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--card) 70%, var(--accent) 30%);
 }
-.brochure-lang-tab.active {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
-  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 36%, transparent);
+.lpb-native { font-size: 17px; font-weight: 800; color: var(--text); }
+.lpb-en { font-size: 11px; color: var(--muted); }
+.lang-picker-close {
+  position: absolute; top: 12px; right: 14px;
+  width: 32px; height: 32px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--card);
+  color: var(--text); font-size: 20px; cursor: pointer; font: inherit;
+  display: grid; place-items: center; line-height: 1;
 }
-.brochure-lang-tab .bl-native {
-  font-weight: 700;
-  font-size: 13px;
+
+/* Language switch button inside brochure bar */
+.brochure-lang-switch {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 38px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 9px;
+  background: var(--card); color: var(--text);
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  white-space: nowrap;
 }
-.brochure-lang-tab .bl-sub {
-  font-size: 11px;
-  font-weight: 500;
-  opacity: 0.82;
+.brochure-lang-switch:hover { border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 480px) {
+  .lang-picker-grid { grid-template-columns: repeat(2, 1fr); }
+  .lang-picker-card { padding: 24px 18px; border-radius: 18px; }
+  .lang-picker-heading { font-size: 17px; }
 }
-.brochure-lang-tab.active .bl-sub {
-  color: #fff;
-  opacity: 0.92;
-}
+
 
 .brochure-reader { min-height: 0; flex: 1; background: #52565d; }
 .brochure-reader iframe { display: block; width: 100%; height: 100%; border: 0; }
@@ -3676,11 +3680,6 @@ body.brochure-open { overflow: hidden; }
   .brochure-bar h2 { font-size: 14.5px; }
   .brochure-download { padding: 0 10px; font-size: 11.5px; }
   .brochure-open-tab { display: none; }
-  .brochure-lang-strip { padding: 8px 10px; gap: 6px; }
-  .brochure-lang-lbl { display: none; }
-  .brochure-lang-tab { padding: 5px 11px; font-size: 12px; gap: 4px; }
-  .brochure-lang-tab .bl-native { font-size: 12px; }
-  .brochure-lang-tab .bl-sub { font-size: 10px; }
   /* iOS Safari and Android in-app browsers do not support PDF plugins in iframes.
      These high-res page images keep the brochure readable inside the popup. */
   .brochure-reader iframe { display: none; }
@@ -6358,3 +6357,208 @@ html.data-wait:not(.veil-up) .biaac-name {
   font-size: 17px; letter-spacing: 3px; margin-top: 10px;
 }
 .tk-qr-note { font-size: 12.5px; margin: 6px auto 0; max-width: 42ch; }
+
+/* ---- Venue & 360° Virtual Tour page -------------------------------------- */
+.venue-tour-shell {
+  margin-top: 18px;
+}
+.venue-tour-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.venue-tour-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.venue-tour-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.venue-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: var(--card-2);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  min-width: 0;
+}
+.venue-tab:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+.venue-tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.venue-tab-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  flex-shrink: 0;
+}
+.venue-tab-txt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.venue-tab-txt strong {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.venue-tab-txt small {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.venue-frame-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 440px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0f172a;
+}
+.venue-frame-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.venue-frame-loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #111827, #1e1b4b);
+  z-index: 1;
+  transition: opacity 0.25s ease;
+}
+.venue-frame-loader.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.venue-tour-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+.venue-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+.venue-spot-card {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.venue-spot-card.active {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+.venue-spot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.venue-spot-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  background: var(--wash-accent);
+}
+.venue-spot-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--wash-accent);
+  color: var(--accent-ink);
+}
+.venue-spot-card h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+.venue-spot-card p {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  flex: 1 1 auto;
+}
+.venue-spot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.venue-address-card {
+  margin-top: 18px;
+}
+.venue-address-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.venue-address-body > div:first-child {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.venue-address-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 640px) {
+  .venue-tour-tabs,
+  .venue-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .venue-frame-wrap {
+    aspect-ratio: 4 / 3;
+    min-height: 340px;
+  }
+  .venue-tour-tools {
+    width: 100%;
+  }
+}
