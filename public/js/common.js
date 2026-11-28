@@ -46,11 +46,11 @@ function isDoomsdaySeason() {
     host === "127.0.0.1" ||
     window.location.protocol === "file:";
   if (isStagingOrLocal) return true;
-  // Production window: Nov 20 through Dec 9 & Dec 18-31 (Avengers: Doomsday release window)
+  // Production window: Nov 20 through Jan 2 (after Dec 10, shown only if user declines Christmas)
   const now = new Date();
   const m = now.getMonth();
   const d = now.getDate();
-  return (m === 10 && d >= 20) || (m === 11 && d <= 9);
+  return (m === 10 && d >= 20) || m === 11 || (m === 0 && d <= 2);
 }
 
 function isChristmasSeason() {
@@ -160,26 +160,44 @@ function syncChristmasEffects(name) {
 
 function syncDoomsdayEffects(name) {
   if (!document.body) return;
-  let lights = document.getElementById("doomLights");
+  let hud = document.getElementById("doomHud");
   let canvas = document.getElementById("doomEmbers");
   if (isDoomsdayTheme(name)) {
-    if (!lights) {
-      lights = document.createElement("div");
-      lights.id = "doomLights";
-      lights.className = "doom-lights";
-      lights.setAttribute("aria-hidden", "true");
-      lights.innerHTML =
-        '<svg viewBox="0 0 1200 28" preserveAspectRatio="none">' +
-        '<path d="M0,6 L100,14 L200,6 L300,14 L400,6 L500,14 L600,6 L700,14 L800,6 L900,14 L1000,6 L1100,14 L1200,6" fill="none" stroke="rgba(74,222,128,0.42)" stroke-width="1.4"/>' +
-        [
-          [50, 10, "#4ade80", "0s"], [150, 10, "#ef4444", ".4s"], [250, 10, "#fde047", ".8s"],
-          [350, 10, "#4ade80", ".2s"], [450, 10, "#ef4444", ".6s"], [550, 10, "#fde047", "1s"],
-          [650, 10, "#4ade80", ".3s"], [750, 10, "#ef4444", ".7s"], [850, 10, "#fde047", "1.1s"],
-          [950, 10, "#4ade80", ".5s"], [1050, 10, "#ef4444", ".9s"], [1150, 10, "#fde047", ".1s"],
-        ].map(([cx, cy, c, d]) => `<circle class="doom-node" cx="${cx}" cy="${cy}" r="3.4" fill="${c}" style="--glow:${c};animation-delay:${d}"/>`).join("") +
-        "</svg>";
-      document.body.prepend(lights);
+    // Top HUD telemetry bar
+    if (!hud) {
+      hud = document.createElement("div");
+      hud.id = "doomHud";
+      hud.className = "doom-hud-bar";
+      hud.setAttribute("aria-hidden", "true");
+      hud.innerHTML =
+        '<span>⬡ VARIANT DETECTED</span>' +
+        '<span>EARTH-616 INCURSION ACTIVE</span>' +
+        '<span>LATVERIAN PROTOCOL ⚡</span>';
+      document.body.prepend(hud);
     }
+    // Avengers Tower HQ at bottom-left (launch pad for Iron Man, Cap & Thor)
+    if (!document.getElementById("avengersTower")) {
+      const tower = document.createElement("div");
+      tower.id = "avengersTower";
+      tower.className = "avengers-tower";
+      tower.setAttribute("aria-hidden", "true");
+      tower.innerHTML =
+        '<div class="tower-bubble" id="towerBubble"></div>' +
+        '<svg width="72" height="124" viewBox="0 0 72 124">' +
+        '<polygon points="24,6 48,14 54,124 14,124" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>' +
+        '<polygon points="10,64 24,58 24,124 10,124" fill="#0f172a"/>' +
+        '<polygon points="54,48 64,54 64,124 54,124" fill="#0f172a"/>' +
+        '<polygon points="24,16 49,24 49,40 24,36" fill="#0284c7" opacity="0.75"/>' +
+        '<rect x="44" y="34" width="22" height="4" rx="1.5" fill="#38bdf8"/>' +
+        '<text x="35" y="72" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="22" fill="#38bdf8">A</text>' +
+        '<circle cx="35" cy="64" r="13" fill="none" stroke="#38bdf8" stroke-width="1.8" opacity="0.85"/>' +
+        '<rect x="24" y="88" width="20" height="4" rx="1" fill="#38bdf8" opacity="0.35"/>' +
+        '<rect x="24" y="98" width="20" height="4" rx="1" fill="#38bdf8" opacity="0.25"/>' +
+        '<rect x="28" y="110" width="12" height="14" rx="2" fill="#38bdf8" opacity="0.5"/>' +
+        '</svg>';
+      document.body.appendChild(tower);
+    }
+    // Full-screen particle canvas — energy arcs, hex grid, arcane sparks
     if (!canvas) {
       canvas = document.createElement("canvas");
       canvas.id = "doomEmbers";
@@ -190,70 +208,137 @@ function syncDoomsdayEffects(name) {
       const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
       resize();
       addEventListener("resize", resize);
-      const objects = ["\u26A1", "\uD83D\uDEE1\uFE0F", "\uD83D\uDFE2", "\uD83D\uDC8E", "\uD83D\uDD28"];
-      const sparks = Array.from({ length: 34 }, (_, i) => ({
-        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-        r: Math.random() * 1.4 + 0.9, vy: -(Math.random() * 0.48 + 0.25),
-        vx: Math.random() * 0.35 - 0.175, o: Math.random() * 0.25 + 0.22,
-        c: i % 3 === 0 ? "74,222,128" : i % 3 === 1 ? "239,68,68" : "250,204,21",
-        obj: i % 4 === 0 ? objects[i % objects.length] : null,
+
+      // Energy arc lines that crawl across the screen
+      const arcs = Array.from({ length: 8 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        angle: Math.random() * Math.PI * 2,
+        speed: 0.3 + Math.random() * 0.5,
+        length: 40 + Math.random() * 80,
+        hue: Math.random() < 0.6 ? "74,222,128" : Math.random() < 0.5 ? "239,68,68" : "250,204,21",
+        life: 0,
+        maxLife: 180 + Math.random() * 240,
       }));
-      const bigGlyphs = ["\u26A1", "\uD83D\uDEE1\uFE0F", "\uD83D\uDD28", "\uD83D\uDC8E"];
-      const pickOuterX = (side) => {
-        const w = canvas.width;
-        return side === 0 ? w * (0.04 + Math.random() * 0.11) : w * (0.85 + Math.random() * 0.11);
+
+      // Floating hexagons drifting upward
+      const hexes = Array.from({ length: 14 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: 6 + Math.random() * 14,
+        vy: -(0.12 + Math.random() * 0.22),
+        vx: (Math.random() - 0.5) * 0.15,
+        rot: Math.random() * Math.PI,
+        rotSpeed: (Math.random() - 0.5) * 0.008,
+        o: 0.08 + Math.random() * 0.14,
+        hue: Math.random() < 0.7 ? "74,222,128" : "239,68,68",
+      }));
+
+      // Tiny arcane sparks that drift and fade
+      const sparks = Array.from({ length: 22 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 0.6 + Math.random() * 1.2,
+        vy: -(0.15 + Math.random() * 0.3),
+        vx: (Math.random() - 0.5) * 0.2,
+        o: Math.random() * 0.3 + 0.15,
+        pulse: Math.random() * Math.PI * 2,
+        c: Math.random() < 0.5 ? "74,222,128" : Math.random() < 0.5 ? "250,204,21" : "239,68,68",
+      }));
+
+      const drawHex = (x, y, size, rot) => {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = rot + (Math.PI / 3) * i;
+          const px = x + size * Math.cos(a);
+          const py = y + size * Math.sin(a);
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.closePath();
       };
-      const bigObjects = bigGlyphs.map((glyph, idx) => ({
-        glyph,
-        side: idx % 2,
-        x: pickOuterX(idx % 2),
-        y: canvas.height + 140 + idx * 340,
-        size: 36 + (idx % 2) * 8,
-        vy: -(0.56 + (idx % 3) * 0.1),
-        o: 0.92,
-      }));
+
       const tick = () => {
         const active = document.documentElement.getAttribute("data-theme");
         if (isDoomsdayTheme(active) && !document.hidden) {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          for (const b of bigObjects) {
-            if (b.y < canvas.height + 60) {
-              ctx.save();
-              ctx.globalAlpha = b.o;
-              ctx.font = `${b.size}px sans-serif`;
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-              ctx.fillText(b.glyph, b.x, b.y);
-              ctx.restore();
+          const W = canvas.width, H = canvas.height;
+          ctx.clearRect(0, 0, W, H);
+
+          // Draw energy arcs
+          for (const a of arcs) {
+            a.life++;
+            if (a.life > a.maxLife) {
+              a.x = Math.random() * W;
+              a.y = Math.random() * H;
+              a.angle = Math.random() * Math.PI * 2;
+              a.life = 0;
+              a.maxLife = 180 + Math.random() * 240;
             }
-            b.y += b.vy;
-            b.x += Math.sin(b.y * 0.006) * 0.24;
-            if (b.y < -80) {
-              b.y = canvas.height + 240 + Math.random() * 240;
-              b.side = Math.random() < 0.5 ? 0 : 1;
-              b.x = pickOuterX(b.side);
+            const fade = a.life < 30 ? a.life / 30 : a.life > a.maxLife - 30 ? (a.maxLife - a.life) / 30 : 1;
+            a.angle += (Math.random() - 0.5) * 0.08;
+            const ex = a.x + Math.cos(a.angle) * a.length;
+            const ey = a.y + Math.sin(a.angle) * a.length;
+            ctx.save();
+            ctx.globalAlpha = 0.18 * fade;
+            ctx.strokeStyle = `rgb(${a.hue})`;
+            ctx.lineWidth = 1.2;
+            ctx.shadowColor = `rgba(${a.hue},0.6)`;
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            // Jagged lightning-style path
+            const segs = 5;
+            for (let s = 1; s <= segs; s++) {
+              const t = s / segs;
+              const mx = a.x + (ex - a.x) * t + (Math.random() - 0.5) * 16;
+              const my = a.y + (ey - a.y) * t + (Math.random() - 0.5) * 16;
+              ctx.lineTo(mx, my);
+            }
+            ctx.stroke();
+            ctx.restore();
+            a.x += Math.cos(a.angle) * a.speed;
+            a.y += Math.sin(a.angle) * a.speed;
+            if (a.x < -60) a.x = W + 40;
+            if (a.x > W + 60) a.x = -40;
+            if (a.y < -60) a.y = H + 40;
+            if (a.y > H + 60) a.y = -40;
+          }
+
+          // Draw floating hexagons
+          for (const h of hexes) {
+            ctx.save();
+            ctx.globalAlpha = h.o;
+            ctx.strokeStyle = `rgba(${h.hue},0.6)`;
+            ctx.lineWidth = 0.8;
+            drawHex(h.x, h.y, h.size, h.rot);
+            ctx.stroke();
+            ctx.restore();
+            h.y += h.vy;
+            h.x += h.vx + Math.sin(h.y * 0.005) * 0.1;
+            h.rot += h.rotSpeed;
+            if (h.y < -h.size * 2) {
+              h.y = H + h.size * 2;
+              h.x = Math.random() * W;
             }
           }
+
+          // Draw arcane sparks
           for (const s of sparks) {
-            if (s.obj) {
-              ctx.save();
-              ctx.globalAlpha = s.o;
-              ctx.font = `${Math.round(s.r * 3.6)}px sans-serif`;
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-              ctx.fillText(s.obj, s.x, s.y);
-              ctx.restore();
-            } else {
-              ctx.beginPath();
-              ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-              ctx.fillStyle = `rgba(${s.c},${s.o})`;
-              ctx.fill();
-            }
+            s.pulse += 0.04;
+            const glow = s.o * (0.7 + 0.3 * Math.sin(s.pulse));
+            ctx.save();
+            ctx.globalAlpha = glow;
+            ctx.shadowColor = `rgba(${s.c},0.8)`;
+            ctx.shadowBlur = 6;
+            ctx.fillStyle = `rgb(${s.c})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
             s.y += s.vy;
-            s.x += s.vx + Math.sin(s.y * 0.008) * 0.25;
-            if (s.y < -5) { s.y = canvas.height + 5; s.x = Math.random() * canvas.width; }
-            if (s.x > canvas.width) s.x = 0;
-            if (s.x < 0) s.x = canvas.width;
+            s.x += s.vx;
+            if (s.y < -5) { s.y = H + 5; s.x = Math.random() * W; }
+            if (s.x > W) s.x = 0;
+            if (s.x < 0) s.x = W;
           }
         }
         requestAnimationFrame(tick);
@@ -2051,10 +2136,24 @@ function mountMascot() {
     "tap Santa to chat! \uD83C\uDF81",
     "Santa knows the schedule!",
   ];
+  const SAYS_DOOM = [
+    "KNEEL BEFORE DOOM! (and grab a tea break) \u26A1",
+    "REED RICHARDS TRAPPED ME IN THIS BUTTON!! \uD83D\uDFE2",
+    "SILK BOARD TRAFFIC FEARS DOOM. \uD83D\uDE97\uD83D\uDCA5",
+    "I CONQUERED EARTH-616 FOR\u2026 FREE LUNCH?! \uD83C\uDF7D\uFE0F",
+    "TONY STARK WISHES HIS SUIT HAD THIS CSS. \uD83D\uDEE1\uFE0F",
+    "AUTO ANNA REFUSED MY LATVERIAN GOLD. \u26A1",
+    "ONE DAY AT A TIME\u2026 BY DECREE OF DOOM! \u23F3",
+    "DOOM DOES NOT DO SMALL TALK. TAP ME. \uD83D\uDFE2",
+  ];
   function say(txt, ms) {
     if (!bubble || isChatOpen()) return;
     bubble.classList.remove("xmas-ask");
-    const pool = isChristmasTheme(currentTheme()) ? SAYS_SANTA : SAYS;
+    const pool = isDoomsdayTheme(currentTheme())
+      ? SAYS_DOOM
+      : isChristmasTheme(currentTheme())
+      ? SAYS_SANTA
+      : SAYS;
     bubble.textContent = txt || pool[Math.floor(Math.random() * pool.length)];
     bubble.classList.add("show");
     clearTimeout(bubble.__hideTimer);
@@ -2075,36 +2174,697 @@ function mountMascot() {
     // The six mf-* classes that used to be listed here belonged to the
     // commented-out "minute flip" scene and are defined nowhere in the
     // stylesheet, so removing them was pure work on every animation frame.
-    fab.classList.remove("waving", "rolling", "jumping", "huge", "demonic", "flying");
+    fab.classList.remove("waving", "rolling", "jumping", "huge", "demonic", "flying", "santa-twirling", "santa-caroling", "santa-heavy-dance");
   }
 
   // Each "scene" performs an action and returns how long it lasts (ms).
   function toMascot() {
     setForm("bot");
     if (Math.random() < 0.35) say(null, 1800);
-    return 1000;
+    return isChristmasTheme(currentTheme()) ? 650 : 1000;
   }
   function toBox() {
     clearMoves();
     setForm("box");
-    return 1000;
+    return isChristmasTheme(currentTheme()) ? 650 : 1000;
   }
   function idleBox() {
-    // Long rests: the mascot appears, does ONE thing, then stays a quiet
-    // chat bubble for a good while (18–32s) before its next appearance.
+    // Brisk rests in Christmas so Santa stays lively; original pacing for Doom & normal mascot.
+    if (isChristmasTheme(currentTheme())) return 2200 + Math.random() * 1400;
+    if (isDoomsdayTheme(currentTheme())) return 3200 + Math.random() * 2400;
     return 6000 + Math.random() * 5000;
   }
+
+  function getDoomOrigin() {
+    const r = fab.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      return {
+        x: ((r.left + r.width / 2) / innerWidth) * 100,
+        y: ((r.top + r.height * 0.42) / innerHeight) * 100,
+        px: r.left + r.width / 2,
+        py: r.top + r.height * 0.42,
+        bottom: r.bottom,
+      };
+    }
+    return { x: 92, y: 90, px: innerWidth * 0.92, py: innerHeight * 0.9, bottom: innerHeight - 24 };
+  }
+
+  function fireDoomBeams(beamCount) {
+    const o = getDoomOrigin();
+    const el = document.createElement("div");
+    el.className = "doom-lightning-flash";
+    el.setAttribute("aria-hidden", "true");
+    const targets = Array.from(document.querySelectorAll(".biaac-tiles, .count-box, .card, .doom-hud-bar"))
+      .map((node) => node.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.top >= 0 && r.top < innerHeight);
+    let paths = `<circle cx="${o.x}" cy="${o.y}" r="2.2" fill="#ffffff" opacity="0.95"/>`;
+    paths += `<circle cx="${o.x}" cy="${o.y}" r="4.5" fill="#4ade80" opacity="0.45"/>`;
+    for (let i = 0; i < (beamCount || 3); i++) {
+      const tr = targets.length ? targets[Math.floor(Math.random() * targets.length)] : null;
+      const tx = tr ? ((tr.left + tr.width * (0.2 + Math.random() * 0.6)) / innerWidth) * 100 : 15 + Math.random() * 65;
+      const ty = tr ? ((tr.top + tr.height * 0.5) / innerHeight) * 100 : 12 + Math.random() * 55;
+      const pts = [`${o.x.toFixed(1)},${o.y.toFixed(1)}`];
+      const segs = 5;
+      for (let s = 1; s < segs; s++) {
+        const t = s / segs;
+        const jx = o.x + (tx - o.x) * t + (Math.random() - 0.5) * 9;
+        const jy = o.y + (ty - o.y) * t + (Math.random() - 0.5) * 9;
+        pts.push(`${jx.toFixed(1)},${jy.toFixed(1)}`);
+      }
+      pts.push(`${tx.toFixed(1)},${ty.toFixed(1)}`);
+      const color = i % 2 === 0 ? "#4ade80" : "#fde047";
+      paths += `<polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="${i === 0 ? 0.95 : 0.65}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      paths += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="1.8" fill="${color}" opacity="0.9"/>`;
+    }
+    el.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${paths}</svg>`;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add("on"));
+    later(() => {
+      el.classList.remove("on");
+      later(() => el.remove(), 220);
+    }, 340);
+  }
+
+  function spawnGroundImpact() {
+    const o = getDoomOrigin();
+    const ring = document.createElement("div");
+    ring.className = "doom-impact-ring";
+    ring.setAttribute("aria-hidden", "true");
+    ring.style.left = o.px + "px";
+    ring.style.top = o.bottom + "px";
+    document.body.appendChild(ring);
+    requestAnimationFrame(() => ring.classList.add("boom"));
+    later(() => ring.remove(), 800);
+  }
+
+  const DOOM_DECREES = [
+    ["\u26A0\uFE0F DECREE #407", "REED RICHARDS BANNED FROM RG ROYAL HOTEL", "DOOM APPROVED \u26A1"],
+    ["\uD83D\uDEA8 BREAKING", "THOR LOST IN KORAMANGALA TRAFFIC", "LATVERIA WINS \uD83D\uDFE2"],
+    ["\u26A1 STARK AI", "STOP MELTING THE WEBPAGE, VICTOR", "DOOM: MAKE ME \uD83D\uDE0E"],
+    ["\uD83E\uDEE0 ALERT", "SILK BOARD FLYOVER DEFEATED BY DOOM", "TEA BREAK AT 4PM \u2615"],
+    ["\uD83D\uDEE1\uFE0F INCURSION", "CAPTAIN AMERICA ASKED FOR WIFI PASSWORD", "ACCESS DENIED \u26A1"],
+  ];
+
+  function flashDoomHud() {
+    const hud = document.getElementById("doomHud");
+    if (!hud) return;
+    const [a, b, c] = DOOM_DECREES[Math.floor(Math.random() * DOOM_DECREES.length)];
+    hud.innerHTML = `<span>${a}</span><span>${b}</span><span>${c}</span>`;
+  }
+
+  function spawnChaosSwarm() {
+    const glyphs = ["\u26A1", "\uD83D\uDEE1\uFE0F", "\uD83D\uDD28", "\uD83D\uDFE2", "\uD83D\uDC8E", "\uD83D\uDD76\uFE0F"];
+    for (let i = 0; i < 8; i++) {
+      later(() => {
+        if (!isDoomsdayTheme(currentTheme()) || isChatOpen()) return;
+        const el = document.createElement("div");
+        el.className = "doom-rogue-glyph";
+        el.setAttribute("aria-hidden", "true");
+        el.textContent = glyphs[i % glyphs.length];
+        el.style.top = (10 + Math.random() * 75) + "vh";
+        el.style.setProperty("--doom-dir", i % 2 === 0 ? "1" : "-1");
+        document.body.appendChild(el);
+        later(() => el.remove(), 2200);
+      }, i * 380);
+    }
+  }
+
+  function runLiquidMelt() {
+    // 0. Temporarily split visible heading & tile letters into .doom-melt-char spans
+    // so every individual letter stretches, liquefies, and falls like water!
+    const meltTargets = Array.from(
+      document.querySelectorAll(".biaac-tiles i b, .biaac-name, .section-head h2, .feature-card h3")
+    );
+    const savedHtml = meltTargets.map((el) => [el, el.innerHTML]);
+    for (const el of meltTargets) {
+      const wrapTextNodes = (node) => {
+        if (node.nodeType === 3) {
+          const text = node.nodeValue;
+          if (!text || !text.trim()) return;
+          const frag = document.createDocumentFragment();
+          for (const ch of text) {
+            if (ch === " " || ch === "\n" || ch === "\t") {
+              frag.appendChild(document.createTextNode(ch));
+            } else {
+              const sp = document.createElement("span");
+              sp.className = "doom-melt-char";
+              sp.textContent = ch;
+              sp.style.setProperty("--melt-delay", (Math.random() * 0.45).toFixed(2) + "s");
+              sp.style.setProperty("--melt-x", ((Math.random() - 0.5) * 18).toFixed(0) + "px");
+              sp.style.setProperty("--melt-dist", (90 + Math.random() * 170).toFixed(0) + "px");
+              frag.appendChild(sp);
+            }
+          }
+          node.parentNode.replaceChild(frag, node);
+        } else if (node.nodeType === 1) {
+          Array.from(node.childNodes).forEach(wrapTextNodes);
+        }
+      };
+      wrapTextNodes(el);
+    }
+
+    // 1. Inject/animate SVG liquid displacement filter so real DOM text & cards liquefy
+    let svg = document.getElementById("doomMeltSvg");
+    if (!svg) {
+      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.id = "doomMeltSvg";
+      svg.setAttribute("width", "0");
+      svg.setAttribute("height", "0");
+      svg.style.position = "absolute";
+      svg.innerHTML =
+        '<defs><filter id="doomMeltFilter" x="-10%" y="-10%" width="120%" height="140%">' +
+        '<feTurbulence id="doomMeltTurb" type="fractalNoise" baseFrequency="0.015 0.045" numOctaves="2" seed="7" result="noise"/>' +
+        '<feDisplacementMap id="doomMeltDisp" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>' +
+        "</filter></defs>";
+      document.body.appendChild(svg);
+    }
+    const disp = document.getElementById("doomMeltDisp");
+    const turb = document.getElementById("doomMeltTurb");
+
+    // 2. Liquid drip curtain + falling water droplets from cards/tiles
+    const cvs = document.createElement("canvas");
+    cvs.className = "doom-melt-canvas";
+    cvs.setAttribute("aria-hidden", "true");
+    cvs.width = innerWidth;
+    cvs.height = innerHeight;
+    document.body.appendChild(cvs);
+    const ctx = cvs.getContext("2d");
+
+    const anchors = Array.from(document.querySelectorAll(".biaac-tiles i, .count-box, .card"))
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.bottom > 0 && r.top < innerHeight);
+
+    const drips = Array.from({ length: 34 }, (_, i) => {
+      const a = anchors.length && i % 2 === 0 ? anchors[i % anchors.length] : null;
+      const x = a ? a.left + Math.random() * a.width : Math.random() * cvs.width;
+      const startY = a ? a.bottom - 4 : 0;
+      return {
+        x,
+        startY,
+        y: startY,
+        vy: 3.5 + Math.random() * 6.5,
+        w: 6 + Math.random() * 14,
+        color: i % 4 === 0 ? "rgba(74,222,128,0.55)" : i % 4 === 1 ? "rgba(21,128,61,0.6)" : "rgba(148,163,184,0.45)",
+      };
+    });
+
+    const drops = Array.from({ length: 42 }, () => ({
+      x: Math.random() * cvs.width,
+      y: Math.random() * (cvs.height * 0.45),
+      vy: 4 + Math.random() * 8,
+      r: 2.5 + Math.random() * 4.5,
+      a: 0.7 + Math.random() * 0.3,
+    }));
+
+    const duration = 4750;
+    const t0 = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / duration);
+      // Bell curve for liquid displacement: 0 -> 45 -> 0
+      const bell = Math.sin(p * Math.PI);
+      if (disp) disp.setAttribute("scale", (bell * 45).toFixed(1));
+      if (turb) turb.setAttribute("baseFrequency", `${(0.012 + bell * 0.012).toFixed(4)} ${(0.035 + bell * 0.045).toFixed(4)}`);
+
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+      const fade = p > 0.78 ? (1 - p) / 0.22 : 1;
+      ctx.globalAlpha = fade;
+
+      for (const d of drips) {
+        d.y += d.vy;
+        d.vy += 0.22; // gravity acceleration
+        const len = Math.min(d.y - d.startY, cvs.height * 0.75);
+        if (len > 2) {
+          ctx.fillStyle = d.color;
+          ctx.beginPath();
+          ctx.roundRect(d.x - d.w / 2, d.startY, d.w, len, d.w / 2);
+          ctx.fill();
+          // Glossy liquid highlight
+          ctx.fillStyle = "rgba(255,255,255,0.28)";
+          ctx.beginPath();
+          ctx.arc(d.x - d.w * 0.18, d.startY + len - d.w * 0.45, d.w * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (const dr of drops) {
+        dr.y += dr.vy;
+        dr.vy += 0.28;
+        ctx.fillStyle = "rgba(74,222,128,0.65)";
+        ctx.beginPath();
+        ctx.ellipse(dr.x, dr.y, dr.r * 0.7, dr.r * 1.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (dr.y > cvs.height + 20) {
+          dr.y = -10;
+          dr.vy = 4 + Math.random() * 5;
+          dr.x = Math.random() * cvs.width;
+        }
+      }
+
+      if (p < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        if (disp) disp.setAttribute("scale", "0");
+        cvs.remove();
+        for (const [el, html] of savedHtml) {
+          if (el.isConnected) el.innerHTML = html;
+        }
+      }
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function towerSay(text, ms) {
+    const tb = document.getElementById("towerBubble");
+    if (!tb || !isDoomsdayTheme(currentTheme()) || isChatOpen()) return;
+    tb.textContent = text;
+    tb.classList.add("show");
+    clearTimeout(tb.__hideT);
+    tb.__hideT = later(() => tb.classList.remove("show"), ms || 2400);
+  }
+
+  function spawnAvenger(hero, xPct, yPct, line1, line2, beamColor) {
+    if (!isDoomsdayTheme(currentTheme()) || isChatOpen()) return;
+    const tower = document.getElementById("avengersTower");
+    const tr = tower ? tower.getBoundingClientRect() : null;
+    const startX = tr && tr.width ? tr.left + tr.width * 0.55 : 52;
+    const startY = tr && tr.height ? (hero === "cap" ? tr.bottom - 20 : tr.top + 38) : innerHeight - 86;
+    const targetX = (xPct / 100) * innerWidth;
+    const targetY = (yPct / 100) * innerHeight;
+
+    // Curved Bezier control points so outbound and return paths arc naturally
+    const outCtrlX = startX + (targetX - startX) * 0.35;
+    const outCtrlY = Math.min(startY, targetY) - (hero === "cap" ? 40 : 110);
+    const retCtrlX = startX + (targetX - startX) * 0.65;
+    const retCtrlY = Math.min(startY, targetY) - (hero === "cap" ? 20 : 70);
+
+    const bot = document.createElement("div");
+    const isWalker = hero === "cap";
+    bot.className = `avenger-bot is-${hero}`;
+    bot.setAttribute("aria-hidden", "true");
+    const propHtml =
+      hero === "cap"
+        ? '<svg class="avenger-prop shield" width="22" height="22" viewBox="0 0 24 24">' +
+          '<circle cx="12" cy="12" r="11" fill="#dc2626"/>' +
+          '<circle cx="12" cy="12" r="8.2" fill="#f8fafc"/>' +
+          '<circle cx="12" cy="12" r="5.5" fill="#dc2626"/>' +
+          '<circle cx="12" cy="12" r="3" fill="#1d4ed8"/>' +
+          '<polygon points="12,9 13,11.2 15.2,11.3 13.5,12.8 14,15 12,13.5 10,15 10.5,12.8 8.8,11.3 11,11.2" fill="#ffffff"/>' +
+          "</svg>"
+        : hero === "thor"
+        ? '<svg class="avenger-prop mjolnir" width="22" height="22" viewBox="0 0 24 24">' +
+          '<rect x="10.5" y="10" width="3" height="12" rx="1" fill="#78350f"/>' +
+          '<rect x="3" y="2" width="18" height="10" rx="2.5" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>' +
+          '<line x1="6" y1="5" x2="18" y2="5" stroke="#60a5fa" stroke-width="1.5"/>' +
+          '<line x1="6" y1="8" x2="18" y2="8" stroke="#60a5fa" stroke-width="0.8" opacity="0.6"/>' +
+          "</svg>"
+        : "";
+    bot.innerHTML = (isWalker ? "" : '<span class="fm-rotor"></span>') + mascotHTML("worried") + propHtml;
+    document.body.appendChild(bot);
+
+    if (line1) towerSay(line1, 3200);
+
+    const spawnImpactSparks = (px, py, colors, count = 12) => {
+      for (let i = 0; i < count; i++) {
+        const sp = document.createElement("div");
+        sp.className = "avenger-spark";
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 24 + Math.random() * 44;
+        const col = colors[i % colors.length];
+        sp.style.left = px + "px";
+        sp.style.top = py + "px";
+        sp.style.background = col;
+        sp.style.boxShadow = `0 0 8px ${col}, 0 0 3px #ffffff`;
+        sp.style.setProperty("--sx", (Math.cos(ang) * dist).toFixed(1) + "px");
+        sp.style.setProperty("--sy", (Math.sin(ang) * dist).toFixed(1) + "px");
+        sp.setAttribute("aria-hidden", "true");
+        document.body.appendChild(sp);
+        later(() => sp.remove(), 580);
+      }
+    };
+
+    const fireWeld = (bx, by) => {
+      if (!bot.isConnected) return;
+      const W = innerWidth;
+      const H = innerHeight;
+      const txPx = W * (0.32 + Math.random() * 0.36);
+      const tyPx = H * (0.28 + Math.random() * 0.30);
+
+      if (hero === "thor") {
+        // Real Sky-to-Mjolnir-to-Target Jagged Thunder Strike in true pixel space
+        const flash = document.createElement("div");
+        flash.className = "thor-thunder-flash";
+        flash.style.setProperty("--tx", ((txPx / W) * 100).toFixed(1) + "%");
+        flash.style.setProperty("--ty", ((tyPx / H) * 100).toFixed(1) + "%");
+        flash.setAttribute("aria-hidden", "true");
+        document.body.appendChild(flash);
+        later(() => flash.remove(), 580);
+
+        const ring = document.createElement("div");
+        ring.className = "thor-thunder-ring";
+        ring.style.left = txPx + "px";
+        ring.style.top = tyPx + "px";
+        ring.setAttribute("aria-hidden", "true");
+        document.body.appendChild(ring);
+        later(() => ring.remove(), 680);
+
+        const buildBolt = (x1, y1, x2, y2, steps, jitter) => {
+          const pts = [[x1, y1]];
+          for (let i = 1; i < steps; i++) {
+            const t = i / steps;
+            pts.push([
+              x1 + (x2 - x1) * t + (Math.random() - 0.5) * jitter,
+              y1 + (y2 - y1) * t + (Math.random() - 0.5) * (jitter * 0.35),
+            ]);
+          }
+          pts.push([x2, y2]);
+          return pts;
+        };
+        const skyToThor = buildBolt(bx + (Math.random() - 0.5) * 60, 0, bx, by - 8, 6, 34);
+        const thorToTarget = buildBolt(bx, by - 4, txPx, tyPx, 8, 42);
+        const mainPts = skyToThor.concat(thorToTarget.slice(1));
+        const toStr = (arr) => arr.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+
+        let branchesSvg = "";
+        for (let i = 2; i < mainPts.length - 2; i += 2) {
+          const [sx, sy] = mainPts[i];
+          const side = i % 4 === 0 ? 1 : -1;
+          const bPts = buildBolt(sx, sy, sx + side * (35 + Math.random() * 55), sy + 35 + Math.random() * 55, 4, 22);
+          branchesSvg += `<polyline points="${toStr(bPts)}" fill="none" stroke="#93c5fd" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>`;
+        }
+
+        const bolt = document.createElement("div");
+        bolt.className = "avenger-fx-layer";
+        bolt.setAttribute("aria-hidden", "true");
+        bolt.innerHTML =
+          `<svg viewBox="0 0 ${W} ${H}">` +
+          `<defs><filter id="thorGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
+          `<g filter="url(#thorGlow)">` +
+          `<polyline points="${toStr(mainPts)}" fill="none" stroke="#3b82f6" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>` +
+          `<polyline points="${toStr(mainPts)}" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+          branchesSvg +
+          `<circle cx="${txPx.toFixed(1)}" cy="${tyPx.toFixed(1)}" r="12" fill="#93c5fd" opacity="0.9"/>` +
+          `<circle cx="${txPx.toFixed(1)}" cy="${tyPx.toFixed(1)}" r="5" fill="#ffffff"/>` +
+          `</g></svg>`;
+        document.body.appendChild(bolt);
+        spawnImpactSparks(txPx, tyPx, ["#ffffff", "#60a5fa", "#93c5fd"], 14);
+        later(() => bolt.remove(), 480);
+        return;
+      }
+
+      if (hero === "spiderman") {
+        // Twin silk web-shooters + detailed 8-spoke geometric Spider-Web in true pixel space
+        const web = document.createElement("div");
+        web.className = "spidey-web-fx";
+        web.setAttribute("aria-hidden", "true");
+        const R = 52;
+        const spokes = 8;
+        let webSvg = "";
+        // Twin curved silk strands from Spider-Man to the web center
+        const cx1 = (bx + txPx) / 2 - 18;
+        const cy1 = (by + tyPx) / 2 - 22;
+        const cx2 = (bx + txPx) / 2 + 18;
+        const cy2 = (by + tyPx) / 2 + 16;
+        webSvg += `<path d="M ${(bx - 6).toFixed(1)} ${by.toFixed(1)} Q ${cx1.toFixed(1)} ${cy1.toFixed(1)} ${txPx.toFixed(1)} ${tyPx.toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.95"/>`;
+        webSvg += `<path d="M ${(bx + 6).toFixed(1)} ${by.toFixed(1)} Q ${cx2.toFixed(1)} ${cy2.toFixed(1)} ${txPx.toFixed(1)} ${tyPx.toFixed(1)}" fill="none" stroke="#e2e8f0" stroke-width="1.4" opacity="0.85"/>`;
+
+        const outerPts = [];
+        for (let i = 0; i < spokes; i++) {
+          const a = (Math.PI * 2 * i) / spokes + 0.2;
+          const ex = txPx + Math.cos(a) * R;
+          const ey = tyPx + Math.sin(a) * R;
+          outerPts.push([ex, ey, a]);
+          webSvg += `<line x1="${txPx.toFixed(1)}" y1="${tyPx.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#ffffff" stroke-width="1.35" opacity="0.9"/>`;
+        }
+        // 3 concentric catenary silk rings
+        [0.32, 0.60, 0.88].forEach((scaleR) => {
+          for (let i = 0; i < spokes; i++) {
+            const p1 = outerPts[i];
+            const p2 = outerPts[(i + 1) % spokes];
+            const x1 = txPx + (p1[0] - txPx) * scaleR;
+            const y1 = tyPx + (p1[1] - tyPx) * scaleR;
+            const x2 = txPx + (p2[0] - txPx) * scaleR;
+            const y2 = tyPx + (p2[1] - tyPx) * scaleR;
+            const midA = (p1[2] + (i + 1 === spokes ? Math.PI * 2 + 0.2 : p2[2])) / 2;
+            const pull = scaleR * 0.82 * R;
+            const qx = txPx + Math.cos(midA) * pull;
+            const qy = tyPx + Math.sin(midA) * pull;
+            webSvg += `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="1.15" opacity="0.85"/>`;
+          }
+        });
+
+        web.innerHTML =
+          `<svg viewBox="0 0 ${W} ${H}">` +
+          `<defs><filter id="webShadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#0f172a" flood-opacity="0.55"/></filter></defs>` +
+          `<g filter="url(#webShadow)">${webSvg}</g></svg>`;
+        document.body.appendChild(web);
+        spawnImpactSparks(txPx, tyPx, ["#ffffff", "#e2e8f0"], 8);
+        later(() => web.remove(), 1150);
+        return;
+      }
+
+      if (hero === "cap") {
+        // Captain America throws his actual spinning Vibranium Shield to the target & it ricochets back!
+        const shield = document.createElement("div");
+        shield.className = "cap-thrown-shield";
+        shield.setAttribute("aria-hidden", "true");
+        shield.innerHTML =
+          '<svg width="26" height="26" viewBox="0 0 24 24">' +
+          '<circle cx="12" cy="12" r="11" fill="#dc2626"/>' +
+          '<circle cx="12" cy="12" r="8.2" fill="#f8fafc"/>' +
+          '<circle cx="12" cy="12" r="5.5" fill="#dc2626"/>' +
+          '<circle cx="12" cy="12" r="3" fill="#1d4ed8"/>' +
+          '<polygon points="12,9 13,11.2 15.2,11.3 13.5,12.8 14,15 12,13.5 10,15 10.5,12.8 8.8,11.3 11,11.2" fill="#ffffff"/>' +
+          "</svg>";
+        document.body.appendChild(shield);
+        const st0 = performance.now();
+        const stDur = 680;
+        let hitDone = false;
+        const stTick = (now) => {
+          const sp = Math.min(1, (now - st0) / stDur);
+          const arc = sp < 0.5 ? sp * 2 : (1 - sp) * 2;
+          const ease = 1 - Math.pow(1 - arc, 2);
+          const sx = bx + (txPx - bx) * ease;
+          const sy = by + (tyPx - by) * ease - Math.sin(sp * Math.PI) * 28;
+          if (sp >= 0.48 && !hitDone) {
+            hitDone = true;
+            spawnImpactSparks(txPx, tyPx, ["#ef4444", "#ffffff", "#3b82f6"], 12);
+          }
+          shield.style.left = sx.toFixed(1) + "px";
+          shield.style.top = sy.toFixed(1) + "px";
+          shield.style.transform = `translate(-50%, -50%) rotate(${(sp * 900).toFixed(0)}deg)`;
+          if (sp < 1) requestAnimationFrame(stTick);
+          else shield.remove();
+        };
+        requestAnimationFrame(stTick);
+        return;
+      }
+
+      // Iron Man: Layered Plasma Repulsor Beam + Welding Sparks in true pixel space
+      const el = document.createElement("div");
+      el.className = "avenger-fx-layer";
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML =
+        `<svg viewBox="0 0 ${W} ${H}">` +
+        `<defs><filter id="ironGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
+        `<g filter="url(#ironGlow)">` +
+        `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${txPx.toFixed(1)}" y2="${tyPx.toFixed(1)}" stroke="#0284c7" stroke-width="10" stroke-linecap="round" opacity="0.5"/>` +
+        `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${txPx.toFixed(1)}" y2="${tyPx.toFixed(1)}" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>` +
+        `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${txPx.toFixed(1)}" y2="${tyPx.toFixed(1)}" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<circle cx="${txPx.toFixed(1)}" cy="${tyPx.toFixed(1)}" r="11" fill="#38bdf8" opacity="0.75"/>` +
+        `<circle cx="${txPx.toFixed(1)}" cy="${tyPx.toFixed(1)}" r="5" fill="#ffffff"/>` +
+        `</g></svg>`;
+      document.body.appendChild(el);
+      spawnImpactSparks(txPx, tyPx, ["#38bdf8", "#facc15", "#ffffff"], 12);
+      later(() => el.remove(), 380);
+    };
+
+    const qBez = (p0, p1, p2, t) => (1 - t) * (1 - t) * p0 + 2 * (1 - t) * t * p1 + t * t * p2;
+    const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+    const totalMs = 7400;
+    const t0 = performance.now();
+    let fired1 = false;
+    let fired2 = false;
+    let said2 = false;
+    let curX = startX;
+    let curY = startY;
+    let lastTrail = 0;
+
+    // Drop character-specific trail particles
+    const dropTrail = (px, py, now) => {
+      if (now - lastTrail < 90) return; // throttle
+      lastTrail = now;
+      const dot = document.createElement("div");
+      const cls = hero === "ironman" ? "iron" : hero === "cap" ? "cap" : hero === "spiderman" ? "spidey" : "thor";
+      dot.className = "avenger-trail " + cls;
+      dot.style.left = px + "px";
+      dot.style.top = py + "px";
+      dot.setAttribute("aria-hidden", "true");
+      document.body.appendChild(dot);
+      later(() => dot.remove(), 620);
+    };
+
+    const tick = (now) => {
+      if (!bot.isConnected || isChatOpen() || !isDoomsdayTheme(currentTheme())) {
+        bot.remove();
+        return;
+      }
+      const p = Math.min(1, (now - t0) / totalMs);
+      let x, y, scale = 0.95, alpha = 1, tilt = 0;
+
+      if (p < 0.28) {
+        // Phase 1: Slowly emerge from Avengers Tower and arc smoothly to target
+        const u = easeInOut(p / 0.28);
+        x = qBez(startX, outCtrlX, targetX, u);
+        y = qBez(startY, outCtrlY, targetY, u);
+        if (isWalker) y += Math.abs(Math.sin(u * Math.PI * 6)) * -7;
+        scale = 0.4 + 0.55 * Math.min(1, u * 1.4);
+        alpha = Math.min(1, u * 2.2);
+        tilt = isWalker ? Math.sin(u * Math.PI * 6) * 5 : 10 * (1 - u);
+      } else if (p < 0.72) {
+        // Phase 2: Slow, organic figure-8 repair patrol around the damaged spot
+        const u = (p - 0.28) / 0.44;
+        const swayX = Math.sin(u * Math.PI * 2) * 18;
+        const swayY = Math.sin(u * Math.PI * 4) * 9;
+        x = targetX + swayX;
+        y = targetY + swayY;
+        tilt = Math.cos(u * Math.PI * 2) * 6;
+        if (u > 0.12 && !fired1) { fired1 = true; fireWeld(x, y); }
+        if (u > 0.45 && !said2) { said2 = true; if (line2) towerSay(line2, 3000); }
+        if (u > 0.62 && !fired2) { fired2 = true; fireWeld(x, y); }
+      } else {
+        // Phase 3: Slowly arc back into Avengers Tower and fade inside
+        const u = easeInOut((p - 0.72) / 0.28);
+        x = qBez(targetX, retCtrlX, startX, u);
+        y = qBez(targetY, retCtrlY, startY, u);
+        if (isWalker) y += Math.abs(Math.sin(u * Math.PI * 6)) * -7;
+        scale = 0.95 - 0.55 * Math.max(0, (u - 0.35) / 0.65);
+        alpha = u > 0.65 ? Math.max(0, (1 - u) / 0.35) : 1;
+        tilt = isWalker ? Math.sin(u * Math.PI * 6) * 5 : -10 * u;
+      }
+
+      curX = x;
+      curY = y;
+      bot.style.left = curX.toFixed(1) + "px";
+      bot.style.top = curY.toFixed(1) + "px";
+      bot.style.opacity = alpha.toFixed(2);
+      bot.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(2)}) rotate(${tilt.toFixed(1)}deg)`;
+      if (alpha > 0.35) dropTrail(curX, curY, now);
+
+      if (p < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        bot.remove();
+      }
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function dispatchAvengersRepair(kind) {
+    if (!isDoomsdayTheme(currentTheme()) || isChatOpen()) return;
+    if (kind === "lightning") {
+      later(() => {
+        spawnAvenger("ironman", 24, 34, "STARK TECH: PATCHING CSS... \uD83D\uDD27", "JARVIS, HE BROKE THE DIVS AGAIN!!", "#38bdf8");
+        spawnAvenger("spiderman", 68, 30, "THWIP! WEBBING THE GLITCHED DIVS!! \uD83D\uDD78\uFE0F", "MR. STARK, THE HEADER IS STICKY NOW!", "#ffffff");
+      }, 650);
+    } else if (kind === "fall") {
+      later(() => {
+        spawnAvenger("cap", 46, 32, "HOLDING THE LETTERS UP! \uD83D\uDEE1\uFE0F", "WHY IS 'B-I-A-A-C' SO HEAVY?!", "#ef4444");
+        spawnAvenger("spiderman", 66, 26, "THWIP!! WEBBING THE CARDS BACK UP! \uD83D\uDD78\uFE0F", "GOT 'EM! NOBODY DROP THE SCHEDULE!", "#ffffff");
+      }, 650);
+    } else if (kind === "melt") {
+      later(() => {
+        spawnAvenger("thor", 72, 34, "BRINGING THE THUNDER!! \u26A1\uD83D\uDD28", "BY ODIN, BEHOLD MY LIGHTNING!!", "#60a5fa");
+        spawnAvenger("spiderman", 34, 32, "WEBBING THE PUDDLE TOGETHER!! \uD83D\uDD78\uFE0F", "I NEED A BIGGER MOP, THOR!!", "#ffffff");
+      }, 750);
+    } else if (kind === "shockwave") {
+      later(() => {
+        spawnAvenger("ironman", 20, 42, "HOLD THE LEFT BORDER!! \uD83D\uDD27", "MY SUIT IS HUE-SHIFTING!!", "#38bdf8");
+        spawnAvenger("cap", 78, 42, "HOLDING THE RIGHT!! \uD83D\uDEE1\uFE0F", "STARK, THAT'S A CARD!!", "#ef4444");
+      }, 750);
+    } else if (kind === "storm") {
+      later(() => spawnAvenger("ironman", 22, 30, "AVENGERS\u2026 CLEAN UP!! \uD83D\uDEE0\uFE0F", "STOP FLYING AROUND, VICTOR!!", "#38bdf8"), 550);
+      later(() => spawnAvenger("spiderman", 42, 24, "THWIP! WEBBING EVERYTHING DOWN!! \uD83D\uDD78\uFE0F", "STOP FLOATING, RG ROYAL HOTEL!!", "#ffffff"), 1100);
+      later(() => spawnAvenger("cap", 56, 58, "CATCHING FALLING CARDS! \uD83D\uDEE1\uFE0F", "WHO BOOKED THIS GRAVITY?!", "#ef4444"), 1650);
+      later(() => spawnAvenger("thor", 78, 28, "THUNDER FOR ASGARD & WIFI!! \u26A1", "MY HAMMER HIT A FOOTER!!", "#60a5fa"), 2150);
+    }
+  }
+
+  function doomChaos(kind) {
+    if (!isDoomsdayTheme(currentTheme()) || isChatOpen()) return;
+    flashDoomHud();
+    fab.classList.add("doom-casting");
+    dispatchAvengersRepair(kind);
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      later(() => fab.classList.remove("doom-casting"), 1200);
+      return;
+    }
+    if (kind === "lightning") {
+      later(() => fireDoomBeams(4), 180);
+      later(() => fireDoomBeams(3), 520);
+      later(() => {
+        document.body.classList.add("doom-shaking", "doom-glitching");
+        later(() => document.body.classList.remove("doom-shaking"), 1500);
+        // Keep page glitching until Iron Man & Spider-Man arrive and repair it (~4.3s)
+        later(() => document.body.classList.remove("doom-glitching"), 4300);
+      }, 220);
+      later(() => fab.classList.remove("doom-casting"), 2200);
+    } else if (kind === "fall") {
+      // Doom leaps up, then slams down at ~420ms -> stays broken until Cap & Spidey repair it!
+      later(() => {
+        spawnGroundImpact();
+        fireDoomBeams(2);
+        document.body.classList.add("doom-falling", "doom-shaking");
+        later(() => document.body.classList.remove("doom-shaking"), 1400);
+        later(() => document.body.classList.remove("doom-falling"), 4450);
+      }, 420);
+      later(() => fab.classList.remove("doom-casting"), 2200);
+    } else if (kind === "melt") {
+      fireDoomBeams(3);
+      later(() => fireDoomBeams(2), 450);
+      runLiquidMelt();
+      document.body.classList.add("doom-melting");
+      // Stays melted until Thor's thunder & Spider-Man's web restore it!
+      later(() => document.body.classList.remove("doom-melting"), 4750);
+      later(() => fab.classList.remove("doom-casting"), 2800);
+    } else if (kind === "shockwave") {
+      later(() => {
+        const o = getDoomOrigin();
+        const ring = document.createElement("div");
+        ring.className = "doom-shockwave-ring";
+        ring.setAttribute("aria-hidden", "true");
+        ring.style.right = (innerWidth - o.px) + "px";
+        ring.style.bottom = (innerHeight - o.py) + "px";
+        document.body.appendChild(ring);
+        requestAnimationFrame(() => ring.classList.add("expand"));
+        document.body.classList.add("doom-warping", "doom-shaking");
+        later(() => ring.remove(), 1450);
+        later(() => document.body.classList.remove("doom-shaking"), 1500);
+        later(() => document.body.classList.remove("doom-warping"), 4450);
+      }, 450);
+      later(() => fab.classList.remove("doom-casting"), 3000);
+    } else if (kind === "storm") {
+      document.body.classList.add("doom-storm", "doom-warping");
+      spawnChaosSwarm();
+      const beamTimes = [250, 1100, 2100, 3200, 4400];
+      beamTimes.forEach((ms) => later(() => {
+        if (isDoomsdayTheme(currentTheme()) && !isChatOpen()) fireDoomBeams(2);
+      }, ms));
+      later(flashDoomHud, 2200);
+      later(() => {
+        document.body.classList.remove("doom-storm", "doom-warping");
+        fab.classList.remove("doom-casting");
+      }, 6100);
+    }
+  }
+
   function wave() {
     fab.classList.add("waving");
-    if (Math.random() < 0.45) {
-      say(
-        isDoomsdayTheme(currentTheme())
-          ? "kneel before DOOM! \uD83D\uDC4B\u26A1"
-          : isChristmasTheme(currentTheme())
-          ? "ho ho ho! \uD83C\uDF85"
-          : "hello there! \uD83D\uDC4B",
-        2200
-      );
+    if (isDoomsdayTheme(currentTheme())) {
+      say("KNEEL BEFORE DOOM! (and hydrate) \uD83D\uDC4B\u26A1", 2400);
+      doomChaos("lightning");
+    } else if (Math.random() < 0.45) {
+      say(isChristmasTheme(currentTheme()) ? "ho ho ho! \uD83C\uDF85" : "hello there! \uD83D\uDC4B", 2200);
     }
     later(() => fab.classList.remove("waving"), 2600);
     return 2900;
@@ -2112,18 +2872,30 @@ function mountMascot() {
   function roll() {
     hideBubble(); // no floating message while it's rolling
     fab.classList.add("rolling");
+    if (isDoomsdayTheme(currentTheme())) {
+      say("I SNEEZED IN LATVERIAN!! \uD83E\uDEE0\u26A1", 2100);
+      doomChaos("melt");
+    }
     later(() => fab.classList.remove("rolling"), 1200);
-    return 1500;
+    return isDoomsdayTheme(currentTheme()) ? 2300 : 1500;
   }
   function jump() {
     fab.classList.add("jumping");
+    if (isDoomsdayTheme(currentTheme())) {
+      say("OOPS. GRAVITY WAS ON THE WRONG SETTING. \u2604\uFE0F", 2100);
+      doomChaos("fall");
+    }
     later(() => fab.classList.remove("jumping"), 700);
-    return 950;
+    return isDoomsdayTheme(currentTheme()) ? 1750 : 950;
   }
   function grow() {
     hideBubble(); // no floating message while it's growing huge
     setForm("bot");
     fab.classList.add("huge"); // slowly swells up in the same friendly colours
+    if (isDoomsdayTheme(currentTheme())) {
+      say("LOOK AT MY GIGANTIC PIXELS, MORTAL! \uD83C\uDF00", 2400);
+      doomChaos("shockwave");
+    }
     later(() => fab.classList.remove("huge"), 5000);
     return 5600;
   }
@@ -2132,14 +2904,17 @@ function mountMascot() {
     setForm("bot");
     showGhost(true); // leave a waving chat button behind so you can still tap
     fab.classList.add("flying");
-    if (Math.random() < 0.6) {
-      say(isDoomsdayTheme(currentTheme()) ? "DOOM ascends! \u26A1" : "wheee! \uD83D\uDEF8", 1800);
+    if (isDoomsdayTheme(currentTheme())) {
+      say("STARK CAN'T CATCH ME!! \u26A1\uD83D\uDEF8", 2200);
+      doomChaos("storm");
+    } else if (Math.random() < 0.6) {
+      say("wheee! \uD83D\uDEF8", 1800);
     }
     later(() => {
       fab.classList.remove("flying");
       showGhost(false);
       if (Math.random() < 0.6) {
-        say(isDoomsdayTheme(currentTheme()) ? "DOOM has returned." : "I\u2019m back!", 1600);
+        say(isDoomsdayTheme(currentTheme()) ? "DOOM HAS RETURNED. DID YOU MISS ME?" : "I\u2019m back!", 2000);
       }
     }, 13000);
     return 13700;
@@ -2174,18 +2949,315 @@ function mountMascot() {
       later(step, dur);
     })();
   }
+  // ---- Cute, gentle, flowing Santa Acts (Christmas-only, distinct from regular mascot & Doom) ----
+  function spawnSantaParticles(symbols, count, spreadX, baseDurMs) {
+    if (isChatOpen() || !isChristmasTheme(currentTheme())) return;
+    const r = fab.getBoundingClientRect();
+    const ox = r.left + r.width / 2;
+    const oy = r.top + r.height * 0.35;
+    for (let i = 0; i < count; i++) {
+      later(() => {
+        if (isChatOpen() || !isChristmasTheme(currentTheme())) return;
+        const p = document.createElement("div");
+        p.className = "santa-float-particle";
+        p.textContent = symbols[i % symbols.length];
+        p.style.left = (ox + (Math.random() - 0.5) * spreadX).toFixed(1) + "px";
+        p.style.top = (oy + (Math.random() - 0.5) * 16).toFixed(1) + "px";
+        p.style.setProperty("--dx1", ((Math.random() - 0.5) * 32).toFixed(0) + "px");
+        p.style.setProperty("--dx2", ((Math.random() - 0.5) * 46).toFixed(0) + "px");
+        p.style.setProperty("--dx3", ((Math.random() - 0.5) * 38).toFixed(0) + "px");
+        p.style.setProperty("--r1", ((Math.random() - 0.5) * 26).toFixed(0) + "deg");
+        p.style.setProperty("--r2", ((Math.random() - 0.5) * 30).toFixed(0) + "deg");
+        const dur = baseDurMs + Math.random() * 700;
+        p.style.setProperty("--dur", (dur / 1000).toFixed(2) + "s");
+        p.setAttribute("aria-hidden", "true");
+        document.body.appendChild(p);
+        later(() => p.remove(), dur + 100);
+      }, i * 180);
+    }
+  }
+
+  // 1. Santa flies sitting on top of a striped North-Pole magic stick
+  function santaStickFlight() {
+    if (isChatOpen() || !isChristmasTheme(currentTheme())) return 1200;
+    clearMoves();
+    setForm("bot");
+    showGhost(true);
+    fab.style.opacity = "0";
+    fab.style.pointerEvents = "none";
+    say("wheee! riding my candy stick! \uD83C\uDF85\u2728", 2400);
+
+    const r = fab.getBoundingClientRect();
+    const sx = r.left + r.width / 2;
+    const sy = r.top + r.height / 2;
+    const W = innerWidth;
+    const H = innerHeight;
+    const pts = [
+      { x: sx, y: sy },
+      { x: W * 0.82, y: H * 0.56 },
+      { x: W * 0.62, y: H * 0.28 },
+      { x: W * 0.34, y: H * 0.25 },
+      { x: W * 0.24, y: H * 0.48 },
+      { x: W * 0.58, y: H * 0.62 },
+      { x: sx, y: sy },
+    ];
+
+    const roamer = document.createElement("div");
+    roamer.className = "santa-roam-bot is-santa has-stick";
+    roamer.setAttribute("aria-hidden", "true");
+    const stickSvg =
+      '<svg class="santa-magic-stick" viewBox="0 0 80 18">' +
+      '<defs><pattern id="caneStripe" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">' +
+      '<rect width="5" height="10" fill="#dc2626"/><rect x="5" width="5" height="10" fill="#ffffff"/>' +
+      '</pattern></defs>' +
+      '<rect x="6" y="6.5" width="64" height="5.5" rx="2.7" fill="url(#caneStripe)" stroke="#991b1b" stroke-width="0.8"/>' +
+      '<polygon points="6,9 1,4 4,9 1,14" fill="#fde047"/>' +
+      '<polygon points="73,2 75,7 80,9 75,11 73,16 71,11 66,9 71,7" fill="#fde047" stroke="#f59e0b" stroke-width="0.6"/>' +
+      '</svg>';
+    roamer.innerHTML = mascotHTML("happy") + stickSvg;
+    document.body.appendChild(roamer);
+
+    const totalMs = 6800;
+    const t0 = performance.now();
+    let lastDust = 0;
+    let prevX = sx;
+    const catmull = (p0, p1, p2, p3, t) => {
+      const t2 = t * t, t3 = t2 * t;
+      return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+    };
+
+    const tick = (now) => {
+      if (!roamer.isConnected || isChatOpen() || !isChristmasTheme(currentTheme())) {
+        roamer.remove();
+        fab.style.opacity = "";
+        fab.style.pointerEvents = "";
+        showGhost(false);
+        return;
+      }
+      const p = Math.min(1, (now - t0) / totalMs);
+      const segs = pts.length - 1;
+      const scaled = p * segs;
+      const idx = Math.min(segs - 1, Math.floor(scaled));
+      const lt = scaled - idx;
+      const x = catmull(pts[Math.max(0, idx - 1)].x, pts[idx].x, pts[Math.min(segs, idx + 1)].x, pts[Math.min(segs, idx + 2)].x, lt);
+      const y = catmull(pts[Math.max(0, idx - 1)].y, pts[idx].y, pts[Math.min(segs, idx + 1)].y, pts[Math.min(segs, idx + 2)].y, lt) + Math.sin(p * Math.PI * 6) * 5;
+      const dir = x < prevX ? -1 : 1;
+      prevX = x;
+      const tilt = Math.sin(p * Math.PI * 5) * 6;
+
+      roamer.style.left = x.toFixed(1) + "px";
+      roamer.style.top = y.toFixed(1) + "px";
+      roamer.style.transform = `translate(-50%, -50%) scaleX(${dir}) rotate(${tilt.toFixed(1)}deg)`;
+
+      if (now - lastDust > 85) {
+        lastDust = now;
+        const d = document.createElement("div");
+        d.className = "santa-stardust";
+        d.style.left = (x - dir * 24).toFixed(1) + "px";
+        d.style.top = (y + 18).toFixed(1) + "px";
+        d.setAttribute("aria-hidden", "true");
+        document.body.appendChild(d);
+        later(() => d.remove(), 860);
+      }
+
+      if (p < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        roamer.remove();
+        fab.style.opacity = "";
+        fab.style.pointerEvents = "";
+        showGhost(false);
+        say("smooth landing! \uD83C\uDF85\u2728", 1800);
+      }
+    };
+    requestAnimationFrame(tick);
+    return 7300;
+  }
+
+  // 2. Santa slowly walks up the right wall for ~3.6s, pauses, then jumps down!
+  function santaWallWalk() {
+    if (isChatOpen() || !isChristmasTheme(currentTheme())) return 1200;
+    clearMoves();
+    setForm("bot");
+    showGhost(true);
+    fab.style.opacity = "0";
+    fab.style.pointerEvents = "none";
+    say("climbing the wall to check the lights! \uD83C\uDF85", 2400);
+
+    const r = fab.getBoundingClientRect();
+    const sx = r.left + r.width / 2;
+    const sy = r.top + r.height / 2;
+    const wallX = innerWidth - 26;
+    const topY = Math.max(78, innerHeight * 0.16);
+
+    const roamer = document.createElement("div");
+    roamer.className = "santa-roam-bot is-santa wall-walking";
+    roamer.setAttribute("aria-hidden", "true");
+    roamer.innerHTML = mascotHTML("happy");
+    document.body.appendChild(roamer);
+
+    const totalMs = 6400;
+    const t0 = performance.now();
+    let saidTop = false;
+    let saidJump = false;
+
+    const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+    const tick = (now) => {
+      if (!roamer.isConnected || isChatOpen() || !isChristmasTheme(currentTheme())) {
+        roamer.remove();
+        fab.style.opacity = "";
+        fab.style.pointerEvents = "";
+        showGhost(false);
+        return;
+      }
+      const p = Math.min(1, (now - t0) / totalMs);
+      let x = sx, y = sy, rot = 0, scaleY = 1;
+
+      if (p < 0.10) {
+        // Step onto the right wall and rotate sideways (-90deg so feet touch right edge)
+        const u = easeInOut(p / 0.10);
+        x = sx + (wallX - sx) * u;
+        y = sy;
+        rot = -90 * u;
+      } else if (p < 0.66) {
+        // Slowly walk up the right wall (~3.6s!)
+        const u = (p - 0.10) / 0.56;
+        x = wallX + Math.sin(u * Math.PI * 14) * 1.5;
+        y = sy + (topY - sy) * easeInOut(u);
+        rot = -90 + Math.sin(u * Math.PI * 14) * 4;
+      } else if (p < 0.76) {
+        // Pause at the top, look down!
+        roamer.classList.remove("wall-walking");
+        const u = (p - 0.66) / 0.10;
+        x = wallX - 10 * u;
+        y = topY;
+        rot = -90 + 90 * easeInOut(u);
+        if (!saidTop) {
+          saidTop = true;
+          say("whew, nice view! jumping down! \uD83C\uDF85\u2728", 2000);
+        }
+      } else {
+        // Jump off the wall in a graceful arc back down to his corner!
+        const u = (p - 0.76) / 0.24;
+        if (!saidJump) {
+          saidJump = true;
+          spawnSantaParticles(["\u2744\uFE0F", "\u2728"], 4, 24, 1500);
+        }
+        const jumpX = wallX - 10;
+        x = jumpX + (sx - jumpX) * easeInOut(u) - Math.sin(u * Math.PI) * 34;
+        y = topY + (sy - topY) * (u * u);
+        rot = Math.sin(u * Math.PI) * -14;
+        if (u > 0.88) scaleY = 0.86 + 0.14 * ((u - 0.88) / 0.12);
+      }
+
+      roamer.style.left = x.toFixed(1) + "px";
+      roamer.style.top = y.toFixed(1) + "px";
+      roamer.style.transform = `translate(-50%, -50%) rotate(${rot.toFixed(1)}deg) scaleY(${scaleY.toFixed(2)})`;
+
+      if (p < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        roamer.remove();
+        fab.style.opacity = "";
+        fab.style.pointerEvents = "";
+        showGhost(false);
+      }
+    };
+    requestAnimationFrame(tick);
+    return 6800;
+  }
+
+  // 3. Santa dances VERY heavily!
+  function santaHeavyDance() {
+    setForm("bot");
+    fab.classList.add("santa-heavy-dance");
+    say("jingle bell rock!! \uD83C\uDFB6\uD83D\uDD7A\uD83C\uDF85", 2800);
+    spawnSantaParticles(["\uD83C\uDFB5", "\uD83C\uDFB6", "\u2728", "\uD83D\uDD14", "\u2B50"], 12, 54, 2600);
+    later(() => fab.classList.remove("santa-heavy-dance"), 3600);
+    return 4000;
+  }
+
+  // 4. Santa throws candies all over the screen!
+  function santaCandyShower() {
+    setForm("bot");
+    fab.classList.add("santa-caroling");
+    say("candies for everyone!! \uD83C\uDF6C\uD83C\uDF6D\uD83C\uDF85", 2800);
+
+    const r = fab.getBoundingClientRect();
+    const ox = r.left + r.width / 2;
+    const oy = r.top + r.height * 0.4;
+    const treats = ["\uD83C\uDF6C", "\uD83C\uDF6D", "\uD83C\uDF6B", "\uD83C\uDF6A", "\uD83E\uDDC1"];
+    const totalCandies = 16;
+
+    for (let i = 0; i < totalCandies; i++) {
+      later(() => {
+        if (isChatOpen() || !isChristmasTheme(currentTheme())) return;
+        const c = document.createElement("div");
+        c.className = "santa-candy";
+        c.textContent = treats[i % treats.length];
+        c.setAttribute("aria-hidden", "true");
+        document.body.appendChild(c);
+
+        const tx = innerWidth * (0.08 + Math.random() * 0.84);
+        const ty = innerHeight * (0.20 + Math.random() * 0.68);
+        const arcPeak = 80 + Math.random() * 140;
+        const spin = (Math.random() - 0.5) * 540;
+        const flyMs = 1050 + Math.random() * 450;
+        const stayMs = 1500;
+        const t0 = performance.now();
+
+        const cTick = (now) => {
+          if (!c.isConnected || isChatOpen() || !isChristmasTheme(currentTheme())) {
+            c.remove();
+            return;
+          }
+          const elapsed = now - t0;
+          if (elapsed < flyMs) {
+            const u = elapsed / flyMs;
+            const ease = 1 - Math.pow(1 - u, 2);
+            const cx = ox + (tx - ox) * ease;
+            const cy = oy + (ty - oy) * ease - Math.sin(u * Math.PI) * arcPeak;
+            c.style.left = cx.toFixed(1) + "px";
+            c.style.top = cy.toFixed(1) + "px";
+            c.style.opacity = "1";
+            c.style.transform = `translate(-50%, -50%) rotate(${(spin * u).toFixed(0)}deg) scale(${(0.7 + 0.4 * Math.sin(u * Math.PI)).toFixed(2)})`;
+            requestAnimationFrame(cTick);
+          } else if (elapsed < flyMs + stayMs) {
+            const settleU = Math.min(1, (elapsed - flyMs) / 260);
+            const bounce = Math.abs(Math.sin(settleU * Math.PI * 2)) * -8 * (1 - settleU);
+            const fade = elapsed > flyMs + stayMs - 450 ? (flyMs + stayMs - elapsed) / 450 : 1;
+            c.style.left = tx.toFixed(1) + "px";
+            c.style.top = (ty + bounce).toFixed(1) + "px";
+            c.style.opacity = Math.max(0, fade).toFixed(2);
+            c.style.transform = `translate(-50%, -50%) rotate(${spin.toFixed(0)}deg) scale(1)`;
+            requestAnimationFrame(cTick);
+          } else {
+            c.remove();
+          }
+        };
+        requestAnimationFrame(cTick);
+      }, i * 110);
+    }
+
+    later(() => fab.classList.remove("santa-caroling"), 2600);
+    return 4400;
+  }
+
   // Every scene stays in the show — grow and the flight included — but each
   // appearance is ONE act: morph, a single move, morph back, then a long rest.
   // Acts play in a fixed, escalating order — the calm ones first, the big
   // spectacles (grow, flight) only after the smaller ones have had their turn.
   const ACTS = [wave, jump, roll, grow, takeOff];
+  const SANTA_ACTS = [santaHeavyDance, santaCandyShower, santaWallWalk, santaStickFlight];
   let actIdx = 0;
   function cycle() {
     if (!running || document.hidden) return;
+    const pool = isChristmasTheme(currentTheme()) ? SANTA_ACTS : ACTS;
     chain(
       [
         toMascot,
-        () => ACTS[actIdx++ % ACTS.length](),
+        () => pool[actIdx++ % pool.length](),
         toBox,
         idleBox,
       ],
@@ -2453,13 +3525,11 @@ function mountMascot() {
     else startShow(1200);
   });
 
-  startShow(5000 + Math.random() * 1000);
+  startShow(isChristmasTheme(currentTheme()) ? 1200 : 5000 + Math.random() * 1000);
 
-  const scratchRevealTheme = (targetTheme, mode) => {
-    const isDoom = mode === "doom";
-    const finishMsg = isDoom
-      ? "DOOM reigns supreme! \u26A1\uD83D\uDFE2"
-      : "merry Christmas! \uD83C\uDF85\uD83C\uDF84";
+  // --- Santa Scratch Reveal (Christmas-only: flying Santa scratches away the old theme) ---
+  const santaScratchReveal = (targetTheme) => {
+    const finishMsg = "merry Christmas! \uD83C\uDF85\uD83C\uDF84";
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       applyTheme(targetTheme);
       fab.classList.remove("away");
@@ -2469,25 +3539,23 @@ function mountMascot() {
     }
     const oldBg = THEME_COLORS[currentTheme()] || THEME_COLORS.daylight;
     const overlay = document.createElement("div");
-    overlay.className = isDoom ? "doom-scratch-overlay" : "xmas-scratch-overlay";
+    overlay.className = "xmas-scratch-overlay";
     const cvs = document.createElement("canvas");
     cvs.width = innerWidth;
     cvs.height = innerHeight;
     overlay.appendChild(cvs);
 
-    const flyer = document.createElement("div");
-    flyer.className = isDoom ? "doom-scratch-bot is-doom" : "xmas-scratch-santa is-santa";
-    flyer.setAttribute("aria-hidden", "true");
-    flyer.innerHTML = '<span class="fm-rotor"></span>' + mascotHTML("dance");
-    overlay.appendChild(flyer);
+    const santa = document.createElement("div");
+    santa.className = "xmas-scratch-santa is-santa";
+    santa.setAttribute("aria-hidden", "true");
+    santa.innerHTML = '<span class="fm-rotor"></span>' + mascotHTML("dance");
+    overlay.appendChild(santa);
     document.body.appendChild(overlay);
 
     const ctx = cvs.getContext("2d");
     ctx.fillStyle = oldBg;
     ctx.fillRect(0, 0, cvs.width, cvs.height);
 
-    // Switch the page underneath while the old-theme layer covers it,
-    // then let the mascot scratch away the cover to reveal the new theme.
     applyTheme(targetTheme);
     fab.classList.add("away");
     window.__mascotSayUntil = Date.now() + 5200;
@@ -2523,11 +3591,10 @@ function mountMascot() {
       const x = (0.5 + 0.48 * Math.sin(t * Math.PI * 5 - Math.PI / 2)) * cvs.width;
       const y = (0.06 + 0.88 * t) * cvs.height;
       const tilt = Math.cos(t * Math.PI * 5 - Math.PI / 2) * 14;
-      flyer.style.left = x + "px";
-      flyer.style.top = y + "px";
-      flyer.style.transform = `translate(-50%, -50%) scale(2.1) rotate(${tilt.toFixed(1)}deg)`;
+      santa.style.left = x + "px";
+      santa.style.top = y + "px";
+      santa.style.transform = `translate(-50%, -50%) scale(2.1) rotate(${tilt.toFixed(1)}deg)`;
       eraseAt(x, y);
-
       if (t < 1) {
         requestAnimationFrame(step);
       } else {
@@ -2543,12 +3610,157 @@ function mountMascot() {
     requestAnimationFrame(step);
   };
 
+  // --- Doom Incursion Reveal (Doom-only: multiverse portal burns open from the center) ---
+  const doomIncursionReveal = (targetTheme) => {
+    const finishMsg = "DOOM reigns supreme! \u26A1\uD83D\uDFE2";
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      applyTheme(targetTheme);
+      fab.classList.remove("away");
+      say(finishMsg, 2600);
+      window.__mascotSayUntil = 0;
+      return;
+    }
+    const oldBg = THEME_COLORS[currentTheme()] || THEME_COLORS.daylight;
+    const overlay = document.createElement("div");
+    overlay.className = "doom-incursion-overlay";
+    const cvs = document.createElement("canvas");
+    cvs.width = innerWidth;
+    cvs.height = innerHeight;
+    overlay.appendChild(cvs);
+
+    // Doctor Doom hovers dead-center, portal opens around him
+    const bot = document.createElement("div");
+    bot.className = "doom-portal-bot is-doom";
+    bot.setAttribute("aria-hidden", "true");
+    bot.innerHTML = '<span class="fm-rotor"></span>' + mascotHTML("dance");
+    overlay.appendChild(bot);
+    document.body.appendChild(overlay);
+
+    const ctx = cvs.getContext("2d");
+    ctx.fillStyle = oldBg;
+    ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+    applyTheme(targetTheme);
+    fab.classList.add("away");
+    window.__mascotSayUntil = Date.now() + 4800;
+    document.body.classList.add("doom-shaking");
+    setTimeout(() => document.body.classList.remove("doom-shaking"), 760);
+
+    const W = cvs.width, H = cvs.height;
+    const cx = W / 2, cy = H / 2;
+    const maxR = Math.sqrt(cx * cx + cy * cy) + 40;
+    const duration = 3200;
+    const start = performance.now();
+    let rotAngle = 0;
+
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      // Eased t for a satisfying acceleration feel
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const radius = eased * maxR;
+      rotAngle += 0.04;
+
+      // Burn away the old theme in an expanding circle from center
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Draw glowing green portal ring on the edge
+      if (t < 0.95) {
+        ctx.save();
+        ctx.globalAlpha = 0.7 * (1 - t);
+        ctx.strokeStyle = "#4ade80";
+        ctx.lineWidth = 4 + 8 * (1 - t);
+        ctx.shadowColor = "#4ade80";
+        ctx.shadowBlur = 20 + 30 * (1 - t);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Inner red ring
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 2;
+        ctx.shadowColor = "#ef4444";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 0.92, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Spinning hex runes on the ring edge
+        ctx.globalAlpha = 0.5 * (1 - t);
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.5;
+        ctx.shadowColor = "#fde047";
+        ctx.shadowBlur = 8;
+        for (let i = 0; i < 6; i++) {
+          const a = rotAngle + (Math.PI / 3) * i;
+          const hx = cx + radius * Math.cos(a);
+          const hy = cy + radius * Math.sin(a);
+          ctx.beginPath();
+          for (let j = 0; j < 6; j++) {
+            const ha = a + (Math.PI / 3) * j;
+            const px = hx + 8 * Math.cos(ha);
+            const py = hy + 8 * Math.sin(ha);
+            j === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Doctor Doom pulses with the portal
+      const scale = 2.4 + 0.15 * Math.sin(t * Math.PI * 8);
+      const glow = Math.round(22 + 20 * (1 - t));
+      bot.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(2)})`;
+      bot.style.filter = `drop-shadow(0 0 ${glow}px rgba(74,222,128,0.85))`;
+
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        overlay.style.opacity = "0";
+        setTimeout(() => {
+          overlay.remove();
+          fab.classList.remove("away");
+          say(finishMsg, 2600);
+          window.__mascotSayUntil = Date.now() + 2600;
+        }, 450);
+      }
+    };
+    requestAnimationFrame(step);
+  };
+
+  // Dispatcher: pick the right reveal for each mode
+  const themeReveal = (targetTheme, mode) => {
+    if (mode === "doom") doomIncursionReveal(targetTheme);
+    else santaScratchReveal(targetTheme);
+  };
+
   const showThemeInvite = (opts, delay) => {
-    // delay defaults to 1800ms; onReject fires after user dismisses without accepting
-    setTimeout(() => {
-      if (document.hidden || isChatOpen() || isChristmasTheme(currentTheme()) || isDoomsdayTheme(currentTheme())) return;
+    const waitMs = delay != null ? delay : 1800;
+    const tryPresent = () => {
+      if (isChristmasTheme(currentTheme()) || isDoomsdayTheme(currentTheme())) return;
       if (sessionStorage.getItem(opts.seenKey)) return;
       if (document.querySelector(".xmas-santa-backdrop, .doom-modal-backdrop")) return;
+      // If the user switched tabs or has chat open when the timer lands, wait
+      // until they return / close chat instead of dropping the invite.
+      if (document.hidden || isChatOpen()) {
+        const onVisible = () => {
+          if (!document.hidden && !isChatOpen()) {
+            document.removeEventListener("visibilitychange", onVisible);
+            setTimeout(tryPresent, 250);
+          }
+        };
+        if (document.hidden) {
+          document.addEventListener("visibilitychange", onVisible);
+        } else {
+          setTimeout(tryPresent, 800);
+        }
+        return;
+      }
       sessionStorage.setItem(opts.seenKey, "1");
       window.__mascotSayUntil = Date.now() + 60000;
       clearMoves();
@@ -2588,13 +3800,11 @@ function mountMascot() {
         // Don't restore fab — scratchReveal takes over
         backdrop.classList.remove("show");
         setTimeout(() => backdrop.remove(), 260);
-        scratchRevealTheme(targetTheme, opts.mode);
+        themeReveal(targetTheme, opts.mode);
       });
       backdrop.querySelector("." + opts.noCls).addEventListener("click", () => closeModal(false));
-      backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop) closeModal(false);
-      });
-    }, delay != null ? delay : 1800);
+    };
+    setTimeout(tryPresent, waitMs);
   };
 
   // ---- Sequential theme invite flow -----------------------------------------
@@ -2615,10 +3825,10 @@ function mountMascot() {
     yesCls: "doom-modal-yes",
     noCls: "doom-modal-no",
     ariaLabel: "Doomsday and Marvel theme invitation",
-    title: "Doomsday awaits! \u26A1",
-    body: 'FOOLISH MORTAL! Even I, Doctor Doom, have graced this convention \u2014 care to <span class="doom-hl">unleash the theme</span> and witness Doomsday? \uD83D\uDFE2',
-    yesLabel: "\u26A1 Yes, unleash Doom!",
-    noLabel: "Stay mortal",
+    title: "DOOM DEMANDS ATTENTION! \u26A1",
+    body: 'MORTAL! I have seized control of this Bangalore Convention site (mostly for the free breakfast). Care to <span class="doom-hl">unleash Doomsday</span>? \uD83D\uDFE2',
+    yesLabel: "\u26A1 Kneel & Unleash Doom!",
+    noLabel: "Call the Avengers (Keep Normal)",
     mode: "doom",
     pickTheme: (cur) => (cur === "daylight" ? "doomsday-day" : "doomsday"),
   };
