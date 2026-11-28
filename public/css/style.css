@@ -3564,10 +3564,14 @@ body.brochure-open { overflow: hidden; }
   width: min(1120px, 100%); height: min(860px, calc(100vh - 36px)); display: flex; flex-direction: column;
   overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--card);
   box-shadow: 0 28px 80px -22px rgba(0, 0, 0, .48);
-  transform: translate(var(--brochure-x, 0), var(--brochure-y, -40px)) rotate(-7deg) scale(.08); opacity: 0;
-  transition: transform .7s cubic-bezier(.2, 1.55, .4, 1), opacity .18s ease;
+  transform: scale(.92) translateY(28px); opacity: 0;
+  transition: transform .42s cubic-bezier(.2, 1.4, .4, 1), opacity .22s ease;
 }
 .brochure-dialog.open .brochure-sheet { transform: none; opacity: 1; }
+
+/* Cross-fade when switching language inside the viewer */
+.brochure-reader.lang-switching { opacity: 0; transition: opacity .18s ease; }
+.brochure-reader { transition: opacity .22s ease; }
 .brochure-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex: 0 0 auto;
   padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--border);
@@ -3855,6 +3859,7 @@ body.brochure-open { overflow: hidden; }
   .mem-inner, .mem-fig, .pb-card { transition: none; }
   .pburst.open .pb-card { opacity: 1; transform: none; }
   .brochure-sheet { transition: none; }
+  .brochure-reader { transition: none; }
 }
 
 /* N4: the Sign in button in the bar is a quiet outlined chip, not a filled

@@ -845,96 +845,116 @@ function paintNav(active, opts) {
 
   if (langPicker && brochureDialog) {
     const brochureSheet = document.getElementById("brochureSheet");
+    const brochureReader = brochureSheet && brochureSheet.querySelector(".brochure-reader");
+
+    // Track whether brochure is open (picker overlaying viewer counts as open)
+    let brochureIsOpen = false;
 
     // ── Lang Picker ──────────────────────────────────────────────────────────
     const closeLangPicker = () => {
       langPicker.classList.remove("open");
       langPicker.setAttribute("aria-hidden", "true");
-      if (document.__langPickerTrigger) document.__langPickerTrigger.focus();
+      // Only return focus to trigger when brochure is also closed
+      if (!brochureIsOpen && document.__langPickerTrigger) {
+        document.__langPickerTrigger.focus();
+      }
     };
 
-    const openLangPicker = (trigger) => {
+    // mode: "standalone" (brochure closed) | "overlay" (picker on top of open viewer)
+    const openLangPicker = (trigger, mode) => {
+      document.__langPickerMode = mode || "standalone";
       document.__langPickerTrigger = trigger || null;
       langPicker.setAttribute("aria-hidden", "false");
       langPicker.classList.add("open");
-      // Close mobile overlay if open
-      const ov = document.getElementById("navOverlay");
-      const nt = document.getElementById("navToggle");
-      if (ov) ov.classList.remove("open");
-      if (nt) { nt.classList.remove("open"); nt.setAttribute("aria-expanded", "false"); }
-      // Focus first language button
+      if (mode !== "overlay") {
+        // Close mobile overlay if open
+        const ov = document.getElementById("navOverlay");
+        const nt = document.getElementById("navToggle");
+        if (ov) ov.classList.remove("open");
+        if (nt) { nt.classList.remove("open"); nt.setAttribute("aria-expanded", "false"); }
+      }
       const firstBtn = langPicker.querySelector(".lang-pick-btn");
       if (firstBtn) setTimeout(() => firstBtn.focus(), 50);
     };
 
-    langPicker.querySelector(".lang-picker-close").addEventListener("click", closeLangPicker);
-    langPicker.addEventListener("click", (e) => { if (e.target === langPicker) closeLangPicker(); });
+    langPicker.querySelector(".lang-picker-close").addEventListener("click", () => {
+      closeLangPicker();
+      // If picker was overlaying the viewer, return focus to the switch button
+      if (document.__langPickerMode === "overlay") {
+        const sb = document.getElementById("brochureLangSwitchBtn");
+        if (sb) sb.focus();
+      }
+    });
+    langPicker.addEventListener("click", (e) => {
+      if (e.target === langPicker) {
+        closeLangPicker();
+        if (document.__langPickerMode === "overlay") {
+          const sb = document.getElementById("brochureLangSwitchBtn");
+          if (sb) sb.focus();
+        }
+      }
+    });
 
     // ── Brochure Viewer ───────────────────────────────────────────────────────
     const closeBrochure = () => {
+      brochureIsOpen = false;
       brochureDialog.classList.remove("open");
       brochureDialog.setAttribute("aria-hidden", "true");
       document.body.classList.remove("brochure-open");
       if (document.__brochureTrigger) document.__brochureTrigger.focus();
     };
 
-    const switchBrochureLanguage = (langKey) => {
+    const switchBrochureLanguage = (langKey, animate) => {
       const item = BROCHURE_LANGUAGES.find((b) => b.key === langKey) || BROCHURE_LANGUAGES[0];
 
-      // Update lang-switch button label
-      const currentLangEl = document.getElementById("brochureCurrentLang");
-      if (currentLangEl) currentLangEl.textContent = item.native;
+      const doSwitch = () => {
+        // Update lang-switch button label
+        const currentLangEl = document.getElementById("brochureCurrentLang");
+        if (currentLangEl) currentLangEl.textContent = item.native;
 
-      // Update Download button & open-tab button
-      const dlBtn = document.getElementById("brochureDownloadBtn");
-      if (dlBtn) {
-        dlBtn.href = item.file;
-        dlBtn.setAttribute("download", item.downloadName);
-      }
-      const openTabBtn = document.getElementById("brochureOpenTabBtn");
-      if (openTabBtn) {
-        openTabBtn.href = item.file;
-        openTabBtn.setAttribute("title", `Open ${item.label} PDF in new tab`);
-      }
+        // Update Download & open-tab buttons
+        const dlBtn = document.getElementById("brochureDownloadBtn");
+        if (dlBtn) { dlBtn.href = item.file; dlBtn.setAttribute("download", item.downloadName); }
+        const openTabBtn = document.getElementById("brochureOpenTabBtn");
+        if (openTabBtn) { openTabBtn.href = item.file; openTabBtn.setAttribute("title", `Open ${item.label} PDF in new tab`); }
+        const mobDl = document.getElementById("brochureMobileDl");
+        if (mobDl) { mobDl.href = item.file; mobDl.setAttribute("download", item.downloadName); mobDl.textContent = `Download ${item.native} PDF ↓`; }
 
-      const mobDl = document.getElementById("brochureMobileDl");
-      if (mobDl) {
-        mobDl.href = item.file;
-        mobDl.setAttribute("download", item.downloadName);
-        mobDl.textContent = `Download ${item.native} PDF ↓`;
-      }
+        // Update iframe
+        const iframe = document.getElementById("brochureIframe");
+        if (iframe && iframe.getAttribute("src") !== item.file) {
+          iframe.src = item.file;
+          iframe.title = `BIAAC 2027 convention brochure — ${item.label}`;
+        }
 
-      // Update Desktop iframe
-      const iframe = document.getElementById("brochureIframe");
-      if (iframe && iframe.getAttribute("src") !== item.file) {
-        iframe.src = item.file;
-        iframe.title = `BIAAC 2027 convention brochure — ${item.label}`;
-      }
+        // Update mobile images
+        const mobilePages = document.getElementById("brochureMobilePages");
+        if (mobilePages) {
+          mobilePages.innerHTML = item.pages.map(
+            (p, idx) => `<img src="${p.src}" alt="${escapeHtml(p.alt)}" ${idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>`
+          ).join("");
+          mobilePages.scrollTop = 0;
+        }
 
-      // Update Mobile page images
-      const mobilePages = document.getElementById("brochureMobilePages");
-      if (mobilePages) {
-        mobilePages.innerHTML = item.pages
-          .map(
-            (p, idx) =>
-              `<img src="${p.src}" alt="${escapeHtml(p.alt)}" ${
-                idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'
-              }>`
-          )
-          .join("");
-        mobilePages.scrollTop = 0;
-      }
+        try { localStorage.setItem("biaac_brochure_lang", item.key); } catch (e) {}
+      };
 
-      try { localStorage.setItem("biaac_brochure_lang", item.key); } catch (e) {}
+      // Cross-fade reader content when switching while viewer is visible
+      if (animate && brochureReader) {
+        brochureReader.classList.add("lang-switching");
+        const t = parseFloat(getComputedStyle(brochureReader).transitionDuration) * 1000 || 180;
+        setTimeout(() => {
+          doSwitch();
+          brochureReader.classList.remove("lang-switching");
+        }, t);
+      } else {
+        doSwitch();
+      }
     };
 
     const openBrochure = (trigger, langKey) => {
-      const r = (trigger && typeof trigger.getBoundingClientRect === "function")
-        ? trigger.getBoundingClientRect()
-        : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
-      brochureSheet.style.setProperty("--brochure-x", (r.left + r.width / 2 - innerWidth / 2) + "px");
-      brochureSheet.style.setProperty("--brochure-y", (r.top + r.height / 2 - innerHeight / 2) + "px");
       document.__brochureTrigger = trigger || null;
+      brochureIsOpen = true;
       brochureDialog.classList.add("open");
       brochureDialog.setAttribute("aria-hidden", "false");
       document.body.classList.add("brochure-open");
@@ -942,40 +962,47 @@ function paintNav(active, opts) {
       if (!targetLang) {
         try { targetLang = localStorage.getItem("biaac_brochure_lang"); } catch (e) {}
       }
-      switchBrochureLanguage(targetLang || "en");
+      // No cross-fade on first open — content loads fresh
+      switchBrochureLanguage(targetLang || "en", false);
       brochureSheet.focus({ preventScroll: true });
     };
 
-    // Lang-pick buttons: close picker, open viewer
+    // Lang-pick buttons
     langPicker.querySelectorAll(".lang-pick-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = btn.getAttribute("data-brochure-lang");
+        const wasOverlay = document.__langPickerMode === "overlay";
         closeLangPicker();
-        openBrochure(document.__langPickerTrigger, key);
+        if (wasOverlay) {
+          // Viewer already open — just cross-fade the content in place
+          switchBrochureLanguage(key, true);
+          const sb = document.getElementById("brochureLangSwitchBtn");
+          if (sb) sb.focus();
+        } else {
+          openBrochure(document.__langPickerTrigger, key);
+        }
       });
     });
 
-    // "Switch language" button inside viewer → go back to picker
+    // "Switch language" button inside viewer → overlay picker on top of open viewer
     const langSwitchBtn = document.getElementById("brochureLangSwitchBtn");
     if (langSwitchBtn) {
       langSwitchBtn.addEventListener("click", () => {
-        closeBrochure();
-        openLangPicker(langSwitchBtn);
+        openLangPicker(langSwitchBtn, "overlay");
       });
     }
 
-    // Any brochure trigger in the page → open picker first
+    // Any brochure trigger → open picker first (or directly if lang specified)
     document.querySelectorAll(
       '.nav a[href*="docs/BIAAC_2027"], #navOverlay a[href*="docs/BIAAC_2027"], [data-brochure], a[href="#brochure"]'
     ).forEach((a) =>
       a.addEventListener("click", (e) => {
         e.preventDefault();
-        // If the element already carries a specific lang key, skip the picker
         const specificLang = a.getAttribute("data-brochure-lang");
         if (specificLang) {
           openBrochure(a, specificLang);
         } else {
-          openLangPicker(a);
+          openLangPicker(a, "standalone");
         }
       })
     );
@@ -983,10 +1010,17 @@ function paintNav(active, opts) {
     brochureDialog.querySelector(".brochure-close").addEventListener("click", closeBrochure);
     brochureDialog.addEventListener("click", (e) => { if (e.target === brochureDialog) closeBrochure(); });
 
-    // Escape key: close picker first, then viewer
+    // Escape: close picker overlay first (keeping viewer), then close viewer
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      if (langPicker.classList.contains("open")) { closeLangPicker(); return; }
+      if (langPicker.classList.contains("open")) {
+        closeLangPicker();
+        if (document.__langPickerMode === "overlay") {
+          const sb = document.getElementById("brochureLangSwitchBtn");
+          if (sb) sb.focus();
+        }
+        return;
+      }
       if (brochureDialog.classList.contains("open")) closeBrochure();
     });
 
