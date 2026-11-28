@@ -856,16 +856,16 @@ function goToLogin() {
 // The icon only shows in the mobile overlay menu; desktop links stay text.
 const NAV_LINKS = [
   { href: "index.html", label: "Home", key: "home", icon: "🏠" },
+  // Registration is public, but the developer workbench should not present it
+  // as one of that role's pages. Signed-out visitors and admins still see it.
+  { href: "register.html", label: "Register", key: "register", icon: "📝" },
+  // Opens in the shared in-page viewer; the PDF is also downloadable there.
+  { href: "docs/BIAAC_2027_All_Page_Final.pdf", label: "Brochure", key: "brochure", icon: "📄" },
+  { href: "venue.html", label: "Venue", key: "venue", icon: "🏨" },
   // One public information page — what the convention is, how to reach it, and
   // the FAQ, as three sections. Someone deciding whether to register needs it
   // one click away; the policy pages below do not belong in a visitor's nav.
   { href: "about.html", label: "About", key: "about", icon: "🕊️" },
-  { href: "venue.html", label: "Venue", key: "venue", icon: "🏨" },
-  // Opens in the shared in-page viewer; the PDF is also downloadable there.
-  { href: "docs/BIAAC_2027_All_Page_Final.pdf", label: "Brochure", key: "brochure", icon: "📄" },
-  // Registration is public, but the developer workbench should not present it
-  // as one of that role's pages. Signed-out visitors and admins still see it.
-  { href: "register.html", label: "Register", key: "register", icon: "📝" },
   { href: "reflections.html", label: "Reflections", key: "reflections", need: "developer", icon: "📖" },
   { href: "registrations.html", label: "Registrations", key: "registrations", need: "staff", icon: "🧾" },
   { href: "checkin.html", label: "Check-in", key: "checkin", need: "staff", icon: "🎫" },
