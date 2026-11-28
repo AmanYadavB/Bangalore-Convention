@@ -3792,6 +3792,7 @@ body.brochure-open { overflow: hidden; }
 .pay-choice-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
 .pay-choice-title { font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
 .pay-choice-badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 800; text-transform: uppercase; }
+.pay-choice-badge.full { background: #dbeafe; color: #1d4ed8; }
 .pay-choice-badge.advance { background: #fef3c7; color: #b45309; }
 .pay-choice-radio { display: grid; width: 17px; height: 17px; place-items: center; border: 1.5px solid var(--border); border-radius: 50%; background: var(--card); flex-shrink: 0; }
 .pay-choice-card.sel .pay-choice-radio { border-color: var(--accent); background: var(--accent); }
