@@ -1,9 +1,10 @@
 // Shared helpers for all pages.
 
 // ---- Theme ----
-// Always boot into the white default theme ("daylight") on page load;
-// other themes (midnight, christmas, christmas-day) are switched per-visit.
-let activeTheme = "daylight";
+// Keep the chosen theme for the life of the current tab (survives page
+// navigation within the tab), and reset to the white default ("daylight")
+// when the tab is closed and reopened.
+let activeTheme = sessionStorage.getItem("bc_tab_theme") || "daylight";
 
 function currentTheme() {
   return activeTheme;
@@ -270,6 +271,7 @@ function applyTheme(name) {
     name = "daylight";
   }
   activeTheme = name;
+  sessionStorage.setItem("bc_tab_theme", name);
   document.documentElement.setAttribute("data-theme", name);
   if (name === "daylight" || name === "midnight") {
     localStorage.setItem("theme", name);
