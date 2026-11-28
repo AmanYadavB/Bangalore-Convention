@@ -222,13 +222,11 @@
               </div>
               <strong id="transferBannerAmt">${c ? money(amt) : "—"}</strong>
             </div>
-            <div class="wiz-nav" style="margin-top:0">
-              <button class="btn ghost" id="wBackToPlan" type="button">← Payment option</button>
+            <div class="pay-btn-row">
+              <button class="btn ghost pay-back-btn" id="wBackToPlan" type="button">← Back</button>
+              <button class="btn primary pay-submit-btn payment-confirm-btn" id="confirmPayment" type="button"><span>Confirm Payment</span><i aria-hidden="true">→</i></button>
             </div>
-            <div class="payment-flow-actions">
-              <button class="btn primary payment-confirm-btn" id="confirmPayment" type="button"><span>Confirm Payment</span><i aria-hidden="true">→</i></button>
-              <small>Your registration will be saved and WhatsApp will open to send your transfer screenshot.</small>
-            </div>
+            <small class="pay-disclaimer">Your registration will be saved and WhatsApp will open to send your transfer screenshot.</small>
           </section>`;
       }
 
@@ -386,54 +384,38 @@
           d.innerHTML = `
             <div class="pay-option-stage">
               <span class="pay-kicker">STEP 3 OF 4 · PAYMENT OPTIONS</span>
-              <h2 style="margin:2px 0 6px;font-size:clamp(22px,2.5vw,26px);letter-spacing:-.035em">Select your payment option</h2>
-              <p class="muted" style="margin:0 0 14px;font-size:12.5px">
-                Selected package: <b>${c ? escapeHtml(c.name) : "Selected package"}</b> · Total package price: <b>${money(fullAmt)}</b>
+              <h2 style="margin:2px 0 4px;font-size:clamp(18px,2.5vw,22px);letter-spacing:-.03em">Select payment option</h2>
+              <p class="muted" style="margin:0 0 10px;font-size:11.5px">
+                <b>${c ? escapeHtml(c.name) : "Selected package"}</b> · <b>${money(fullAmt)}</b>
               </p>
 
               <div class="pay-choice-grid">
                 <div class="pay-choice-card ${state.paymentOption === "full" ? "sel" : ""}" data-option="full" role="button" tabindex="0">
                   <div class="pay-choice-top">
-                    <span class="pay-choice-badge full">Full Package</span>
+                    <span class="pay-choice-badge full">Full</span>
                     <span class="pay-choice-radio" aria-hidden="true"><i></i></span>
                   </div>
                   <h3 class="pay-choice-title">Pay in full</h3>
                   <div class="pay-choice-amount">${money(fullAmt)}</div>
-                  <p class="pay-choice-desc">Pay 100% of your package now. Your full convention registration is confirmed upon payment verification.</p>
-                  <ul class="pay-choice-list">
-                    <li>✓ One-time bank transfer for the complete amount</li>
-                    <li>✓ No further payments needed before the event</li>
-                    <li>✓ Full package confirmed upon verification</li>
-                  </ul>
+                  <p class="pay-choice-desc">One-time transfer. No further payments.</p>
                 </div>
 
                 <div class="pay-choice-card ${state.paymentOption === "advance" ? "sel" : ""}" data-option="advance" role="button" tabindex="0">
                   <div class="pay-choice-top">
-                    <span class="pay-choice-badge advance">30% Advance Booking</span>
+                    <span class="pay-choice-badge advance">30% Adv.</span>
                     <span class="pay-choice-radio" aria-hidden="true"><i></i></span>
                   </div>
-                  <h3 class="pay-choice-title">Pay the registration fee</h3>
+                  <h3 class="pay-choice-title">Pay reg. fee</h3>
                   <div class="pay-choice-amount">${money(advAmt)}</div>
-                  <p class="pay-choice-desc">Secure your spot at the convention today with a 30% advance booking payment. Complete full registration by 30 April 2027.</p>
-                  <ul class="pay-choice-list">
-                    <li>✓ Pay 30% advance (${money(advAmt)}) to reserve your spot</li>
-                    <li>✓ 30% booking deadline: <b>31 March 2027</b></li>
-                    <li>✓ Remaining balance (${money(remAmt)}) due by <b>30 April 2027</b></li>
-                  </ul>
+                  <p class="pay-choice-desc">Reserve spot now. Balance ${money(remAmt)} due by 30 Apr 2027.</p>
                 </div>
               </div>
 
-              <div class="pay-terms-callout">
-                <span class="proof-hint-icon" aria-hidden="true">ℹ</span>
-                <div>
-                  <strong>Payment &amp; Transfer Terms</strong>
-                  <p>Secure your spot at the convention with a 30% advance booking payment. Complete full registration by 30 April 2027. The 30% booking amount is non-refundable but transferable to another participant. The nominated participant must present their Aadhaar card on arrival.</p>
-                </div>
-              </div>
+              <small class="pay-terms-mini">The 30% advance booking amount is non-refundable but transferable. Nominee must present Aadhaar on arrival. Full registration deadline: 30 April 2027.</small>
 
-              <div class="wiz-nav">
-                <button class="btn ghost" id="wBackToDetails" type="button">← Your details</button>
-                <button class="btn primary" id="wNextToBank" type="button">See bank details →</button>
+              <div class="pay-btn-row">
+                <button class="btn ghost pay-back-btn" id="wBackToDetails" type="button">← Back</button>
+                <button class="btn primary pay-submit-btn" id="wNextToBank" type="button"><span>See bank details</span><i>→</i></button>
               </div>
             </div>`;
 
