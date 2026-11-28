@@ -195,7 +195,7 @@
               <div class="bank-plan-btn ${isAdv ? 'active' : ''}" data-plan="advance" role="button" tabindex="0">
                 <div class="bank-plan-label">
                   <span class="bank-plan-radio"><i></i></span>
-                  <span>Pay registration fee (30%)</span>
+                  <span>Reg. fee (30%)</span>
                 </div>
                 <strong class="bank-plan-price">${money(advAmt)}</strong>
               </div>
@@ -381,43 +381,47 @@
           const fullAmt = c ? c.price : 0;
           const advAmt = c ? advanceAmt(c.price) : 0;
           const remAmt = c ? Math.max(0, fullAmt - advAmt) : 0;
+          const band = c ? bandStyle(c, state.sel) : "background:linear-gradient(140deg,#5b5bf0,#7c3aed)";
+          const face = c ? bandFace(c, state.sel) : "💳";
           d.innerHTML = `
-            <div class="pay-option-stage">
-              <span class="pay-kicker">STEP 3 OF 4 · PAYMENT OPTIONS</span>
-              <h2 style="margin:2px 0 4px;font-size:clamp(18px,2.5vw,22px);letter-spacing:-.03em">Select payment option</h2>
-              <p class="muted" style="margin:0 0 10px;font-size:11.5px">
-                <b>${c ? escapeHtml(c.name) : "Selected package"}</b> · <b>${money(fullAmt)}</b>
-              </p>
-
-              <div class="pay-choice-grid">
-                <div class="pay-choice-card ${state.paymentOption === "full" ? "sel" : ""}" data-option="full" role="button" tabindex="0">
-                  <div class="pay-choice-top">
-                    <span class="pay-choice-badge full">Full</span>
-                    <span class="pay-choice-radio" aria-hidden="true"><i></i></span>
-                  </div>
-                  <h3 class="pay-choice-title">Pay in full</h3>
-                  <div class="pay-choice-amount">${money(fullAmt)}</div>
-                  <p class="pay-choice-desc">One-time transfer. No further payments.</p>
-                </div>
-
-                <div class="pay-choice-card ${state.paymentOption === "advance" ? "sel" : ""}" data-option="advance" role="button" tabindex="0">
-                  <div class="pay-choice-top">
-                    <span class="pay-choice-badge advance">30% Adv.</span>
-                    <span class="pay-choice-radio" aria-hidden="true"><i></i></span>
-                  </div>
-                  <h3 class="pay-choice-title">Pay reg. fee</h3>
-                  <div class="pay-choice-amount">${money(advAmt)}</div>
-                  <p class="pay-choice-desc">Reserve spot now. Balance ${money(remAmt)} due by 30 Apr 2027.</p>
-                </div>
-              </div>
-
-              <small class="pay-terms-mini">The 30% advance booking amount is non-refundable but transferable. Nominee must present Aadhaar on arrival. Full registration deadline: 30 April 2027.</small>
-
-              <div class="pay-btn-row">
-                <button class="btn ghost pay-back-btn" id="wBackToDetails" type="button">← Back</button>
-                <button class="btn primary pay-submit-btn" id="wNextToBank" type="button"><span>See bank details</span><i>→</i></button>
-              </div>
-            </div>`;
+<div class="pay-option-stage">
+  <div class="pay-opt-band" style="${band}">
+    <span class="pay-opt-band-icon">${face}</span>
+    <div class="pay-opt-band-txt">
+      <span class="pay-opt-band-label">YOUR PACKAGE</span>
+      <strong class="pay-opt-band-name">${c ? escapeHtml(c.name) : "Selected package"}</strong>
+    </div>
+    <strong class="pay-opt-band-price">${money(fullAmt)}</strong>
+  </div>
+  <div class="pay-opt-body">
+    <span class="pay-kicker" style="margin-top:2px">STEP 3 OF 4 · CHOOSE HOW TO PAY</span>
+    <div class="pay-choice-grid">
+      <div class="pay-choice-card ${state.paymentOption === "full" ? "sel" : ""}" data-option="full" role="button" tabindex="0">
+        <div class="pay-choice-top">
+          <span class="pay-choice-badge full">Full</span>
+          <span class="pay-choice-radio" aria-hidden="true"><i></i></span>
+        </div>
+        <h3 class="pay-choice-title">Pay in full</h3>
+        <div class="pay-choice-amount">${money(fullAmt)}</div>
+        <p class="pay-choice-desc">One-time transfer. No further payments needed.</p>
+      </div>
+      <div class="pay-choice-card ${state.paymentOption === "advance" ? "sel" : ""}" data-option="advance" role="button" tabindex="0">
+        <div class="pay-choice-top">
+          <span class="pay-choice-badge advance">30% Adv.</span>
+          <span class="pay-choice-radio" aria-hidden="true"><i></i></span>
+        </div>
+        <h3 class="pay-choice-title">Pay registration fee</h3>
+        <div class="pay-choice-amount">${money(advAmt)}</div>
+        <p class="pay-choice-desc">Reserve spot now. Balance ${money(remAmt)} due 30 Apr 2027.</p>
+      </div>
+    </div>
+    <p class="pay-terms-mini">The 30% advance is non-refundable but transferable. Nominee must present Aadhaar on arrival. Full payment deadline: 30 April 2027.</p>
+    <div class="pay-btn-row">
+      <button class="btn ghost pay-back-btn" id="wBackToDetails" type="button">← Back</button>
+      <button class="btn primary pay-submit-btn" id="wNextToBank" type="button"><span>See bank details</span><i>→</i></button>
+    </div>
+  </div>
+</div>`;
 
           d.querySelectorAll(".pay-choice-card").forEach((card) => {
             card.addEventListener("click", () => {
