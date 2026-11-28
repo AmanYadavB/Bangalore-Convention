@@ -4511,13 +4511,13 @@ body.brochure-open { overflow: hidden; }
 .reg-detail.retum { animation: wiz-tum 0.4s cubic-bezier(0.34, 1.45, 0.64, 1); }
 
 .reg-drow {
-  display: flex; justify-content: space-between; gap: 14px;
+  display: flex; justify-content: space-between; gap: 14px; align-items: baseline;
   font-size: 13px;
   padding: 8px 0;
   border-bottom: 1px solid var(--border);
 }
 .reg-drow:last-of-type { border-bottom: 0; }
-.reg-drow > span:last-child { text-align: right; overflow-wrap: anywhere; }
+.reg-drow > span:last-child { text-align: right; overflow-wrap: anywhere; min-width: 0; }
 
 /* Payment confirmation and deletion are explicit admin actions. Keep them
    grouped in a clear footer, with the destructive action visually distinct. */
@@ -6615,5 +6615,2363 @@ html.data-wait:not(.veil-up) .biaac-name {
   }
   .venue-tour-hint {
     font-size: 11px;
+  }
+}
+
+/* ==========================================================================
+   CHRISTMAS THEMES (Night: refined Deep Forest; Day: Daylight Bright)
+   Default daylight & midnight themes remain completely untouched.
+   ========================================================================== */
+.xmas-nav-lights,
+.xmas-snow,
+.xmas-hero-tree,
+.xmas-merry-hang,
+.xmas-ornaments,
+.xmas-ground-decor {
+  display: none;
+}
+
+/* --- Christmas Night (Refined Deep Forest) --- */
+[data-theme="christmas"] {
+  --bg: #0e1d15;
+  --bg-2: #14281d;
+  --card: #152e20;
+  --card-2: #1c3b29;
+  --border: rgba(74, 222, 128, 0.42);
+  --border-soft: rgba(250, 204, 21, 0.3);
+  --text: #f8fafc;
+  --muted: #cbd5e1;
+  --accent: #dc2626;
+  --accent-2: #eab308;
+  --accent-3: #16a34a;
+  --accent-ink: #991b1b;
+  --green: #4ade80;
+  --amber: #facc15;
+  --red: #f87171;
+  --danger: var(--red);
+  --shadow: 0 6px 16px rgba(0, 0, 0, 0.35), 0 18px 40px -12px rgba(0, 0, 0, 0.6);
+  --shadow-sm: 0 3px 8px rgba(0, 0, 0, 0.3), 0 10px 24px -8px rgba(0, 0, 0, 0.5);
+  --ring: 0 0 0 3px rgba(250, 204, 21, 0.38);
+  --bg-glow:
+    radial-gradient(ellipse at 50% 0%, rgba(22, 163, 74, 0.16), transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(234, 179, 8, 0.08), transparent 45%),
+    #0e1d15;
+  --nav-bg: rgba(14, 29, 21, 0.94);
+}
+
+/* --- Christmas Day (Daylight Bright) --- */
+[data-theme="christmas-day"] {
+  --bg: #fffaf3;
+  --bg-2: #fef2e4;
+  --card: #ffffff;
+  --card-2: #fff5f5;
+  --border: rgba(220, 38, 38, 0.28);
+  --border-soft: rgba(21, 128, 61, 0.22);
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #dc2626;
+  --accent-2: #b45309;
+  --accent-3: #15803d;
+  --accent-ink: #b91c1c;
+  --green: #15803d;
+  --amber: #b45309;
+  --red: #dc2626;
+  --danger: var(--red);
+  --shadow: 0 6px 16px rgba(15, 23, 42, 0.08), 0 18px 38px -12px rgba(185, 28, 28, 0.15);
+  --shadow-sm: 0 3px 8px rgba(15, 23, 42, 0.06), 0 8px 20px -8px rgba(185, 28, 28, 0.1);
+  --ring: 0 0 0 3px rgba(220, 38, 38, 0.24);
+  --bg-glow:
+    radial-gradient(ellipse at 18% 0%, rgba(220, 38, 38, 0.08), transparent 50%),
+    radial-gradient(ellipse at 82% 8%, rgba(21, 128, 61, 0.09), transparent 50%),
+    #fffaf3;
+  --nav-bg: rgba(255, 250, 243, 0.96);
+}
+
+/* --- Shared Christmas Effects & Layout --- */
+/* Snow sits behind cards, buttons, and hero foreground so flakes never cross over them */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-snow {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .hero > h1,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .hero > .countdown,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .hero > .hero-meta,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .hero > .hero-cta,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .container,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .card,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .btn {
+  position: relative;
+  z-index: 3;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-nav-lights {
+  display: flex;
+  align-items: center;
+  flex: 1 1 60px;
+  min-width: 48px;
+  max-width: 280px;
+  height: 28px;
+  margin: 0 auto;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-nav-lights svg {
+  width: 100%;
+  height: 28px;
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 7px var(--glow)); }
+  50% { opacity: 0.35; filter: drop-shadow(0 0 2px var(--glow)); }
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-bulb,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-tree-bulb {
+  animation: xmas-twinkle 1.6s ease-in-out infinite;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-hero-tree {
+  display: block;
+  position: absolute;
+  bottom: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 0;
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+[data-theme="christmas-day"] .xmas-hero-tree {
+  opacity: 0.11;
+}
+
+/* --- Santa Mascot Outfit (active in Christmas themes OR when .is-santa is set) --- */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-antenna,
+.is-santa .eb-antenna {
+  background: transparent;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-antenna::after,
+.is-santa .eb-antenna::after {
+  top: -11px;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+  animation: none;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-head,
+.is-santa .eb-head {
+  overflow: visible;
+  background:
+    radial-gradient(circle at 20% 68%, rgba(244, 63, 94, 0.35) 3.5px, transparent 4px),
+    radial-gradient(circle at 80% 68%, rgba(244, 63, 94, 0.35) 3.5px, transparent 4px),
+    linear-gradient(180deg, #fed7aa 0 68%, #ffffff 68% 100%);
+  border: 1px solid #f59e0b;
+  box-shadow: inset 0 -3px 6px rgba(234, 88, 12, 0.18), 0 3px 8px -3px rgba(30, 30, 60, 0.35);
+}
+
+/* Red Santa hat cone */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-head::before,
+.is-santa .eb-head::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 2px;
+  width: 0;
+  height: 0;
+  border-left: 16px solid transparent;
+  border-right: 16px solid transparent;
+  border-bottom: 15px solid #dc2626;
+  pointer-events: none;
+  filter: drop-shadow(0 -1px 2px rgba(0, 0, 0, 0.15));
+}
+
+/* Fluffy white hat brim */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-head::after,
+.is-santa .eb-head::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  right: -3px;
+  height: 6px;
+  border-radius: 5px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-eye,
+.is-santa .eb-eye {
+  background: #1e293b;
+  width: 6px;
+  height: 6px;
+}
+
+/* Cute fluffy white Santa moustache */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-mouth,
+.is-santa .eb-mouth {
+  background: #ffffff;
+  width: 16px;
+  height: 5px;
+  bottom: 3px;
+  border-radius: 6px 6px 8px 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+/* Red Santa suit + black belt + white fur coat trim */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-body,
+.is-santa .eb-body {
+  background: linear-gradient(180deg, #dc2626 0 46%, #111827 46% 68%, #dc2626 68% 84%, #ffffff 84% 100%);
+  border: 1px solid #b91c1c;
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.28), 0 4px 10px -4px rgba(185, 28, 28, 0.55);
+  overflow: visible;
+}
+
+/* Big fluffy white Santa beard overlapping chin & chest */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-body::before,
+.is-santa .eb-body::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 14px;
+  border-radius: 4px 4px 14px 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.16);
+  z-index: 2;
+}
+
+/* Gold belt buckle */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-body::after,
+.is-santa .eb-body::after {
+  content: "";
+  position: absolute;
+  top: 57%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 6px;
+  border: 1.8px solid #fde047;
+  border-radius: 1.5px;
+  background: rgba(253, 224, 71, 0.18);
+  z-index: 3;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-arm,
+.is-santa .eb-arm {
+  background: linear-gradient(180deg, #dc2626 0 72%, #ffffff 72% 100%);
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-legs i,
+.is-santa .eb-legs i {
+  background: #111827;
+}
+
+/* --- Santa Helicopter Rotor (Fans) --- */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .fm-rotor,
+.xmas-scratch-santa .fm-rotor {
+  top: -15px;
+  width: 54px;
+  height: 7px;
+}
+
+.xmas-scratch-santa .fm-rotor {
+  opacity: 1;
+}
+
+/* --- Cute Flowing Santa Acts (Christmas-only, distinct from regular mascot & Doom) --- */
+@keyframes santaTwirlFlow {
+  0%   { transform: rotate(0deg) scale(1); }
+  25%  { transform: rotate(-10deg) translateY(-4px) scale(1.04); }
+  50%  { transform: rotate(360deg) scale(1.06); }
+  75%  { transform: rotate(352deg) translateY(-3px) scale(1.03); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.chat-fab.santa-twirling .fab-mascot {
+  animation: santaTwirlFlow 2.6s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+@keyframes santaCarolSway {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  20% { transform: rotate(-9deg) translateY(-3px); }
+  45% { transform: rotate(8deg) translateY(-4px); }
+  70% { transform: rotate(-7deg) translateY(-2px); }
+  88% { transform: rotate(5deg) translateY(-2px); }
+}
+
+.chat-fab.santa-caroling .fab-mascot {
+  animation: santaCarolSway 2.4s ease-in-out infinite;
+}
+
+.chat-fab.santa-caroling .eb-arm.l,
+.chat-fab.santa-caroling .eb-arm.r {
+  animation: ebSwayL 0.7s ease-in-out infinite alternate;
+}
+
+.santa-float-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9994;
+  font-size: 16px;
+  line-height: 1;
+  user-select: none;
+  filter: drop-shadow(0 2px 6px rgba(250, 204, 21, 0.55));
+  animation: santaFloatUp var(--dur, 2.8s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes santaFloatUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx1, 10px)), calc(-50% - 22px)) scale(1.05) rotate(var(--r1, -10deg));
+  }
+  65% {
+    opacity: 0.92;
+    transform: translate(calc(-50% + var(--dx2, -12px)), calc(-50% - 75px)) scale(0.95) rotate(var(--r2, 12deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx3, 6px)), calc(-50% - 120px)) scale(0.6) rotate(var(--r1, -8deg));
+  }
+}
+
+.santa-gift-drop {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9993;
+  font-size: 20px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 10px rgba(220, 38, 38, 0.35));
+  animation: santaGiftLand 3.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes santaGiftLand {
+  0%   { opacity: 0; transform: translate(-50%, -80%) scale(0.35) rotate(-18deg); }
+  22%  { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(6deg); }
+  34%  { opacity: 1; transform: translate(-50%, -62%) scale(0.96) rotate(-4deg); }
+  45%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  80%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -58%) scale(0.65) rotate(8deg); }
+}
+
+.santa-roam-bot {
+  position: fixed;
+  z-index: 9994;
+  pointer-events: none;
+  will-change: left, top, transform, opacity;
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.32));
+}
+
+.santa-roam-bot .ebot {
+  zoom: 0.88;
+}
+
+.santa-stardust {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9993;
+  background: radial-gradient(circle, #ffffff 0 35%, #fde047 35% 100%);
+  box-shadow: 0 0 8px #fde047, 0 0 4px #ffffff;
+  animation: trailFade 0.85s ease-out forwards;
+}
+
+/* 1. Santa riding/sitting on his magic striped stick */
+.santa-roam-bot.has-stick .eb-legs i {
+  transform: rotate(28deg) translateY(-2px);
+}
+.santa-roam-bot.has-stick .eb-arm.l {
+  transform: rotate(38deg);
+}
+.santa-roam-bot.has-stick .eb-arm.r {
+  transform: rotate(-38deg);
+}
+.santa-magic-stick {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  transform: translateX(-50%);
+  width: 78px;
+  height: 16px;
+  pointer-events: none;
+  z-index: -1;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+}
+
+/* 2. Santa walking on the right wall */
+.santa-roam-bot.wall-walking .eb-legs i:first-child {
+  animation: ebKick 0.42s ease-in-out infinite;
+}
+.santa-roam-bot.wall-walking .eb-legs i:last-child {
+  animation: ebKick 0.42s ease-in-out infinite reverse;
+}
+.santa-roam-bot.wall-walking .eb-arm.l {
+  animation: ebSwayL 0.42s ease-in-out infinite;
+}
+.santa-roam-bot.wall-walking .eb-arm.r {
+  animation: ebSwayR 0.42s ease-in-out infinite;
+}
+
+/* 3. Santa dancing VERY heavily */
+@keyframes santaHeavyBody {
+  0%, 100% { transform: translateY(0) rotate(-14deg) scale(1.06, 0.94); }
+  25% { transform: translateY(-10px) rotate(0deg) scale(0.95, 1.08); }
+  50% { transform: translateY(0) rotate(14deg) scale(1.06, 0.94); }
+  75% { transform: translateY(-10px) rotate(0deg) scale(0.95, 1.08); }
+}
+.chat-fab.santa-heavy-dance .fab-mascot {
+  animation: santaHeavyBody 0.56s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.chat-fab.santa-heavy-dance .eb-arm.l {
+  animation: ebDanceArmL 0.28s ease-in-out infinite;
+}
+.chat-fab.santa-heavy-dance .eb-arm.r {
+  animation: ebDanceArmR 0.28s ease-in-out infinite;
+}
+.chat-fab.santa-heavy-dance .eb-legs i:first-child {
+  animation: ebKick 0.28s ease-in-out infinite;
+}
+.chat-fab.santa-heavy-dance .eb-legs i:last-child {
+  animation: ebKick 0.28s ease-in-out infinite reverse;
+}
+
+/* 4. Candies thrown all over the screen */
+.santa-candy {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9994;
+  font-size: 20px;
+  line-height: 1;
+  will-change: left, top, transform, opacity;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+}
+
+[data-theme="christmas"] .fm-rotor::before,
+.xmas-scratch-santa .fm-rotor::before {
+  background: radial-gradient(closest-side, rgba(254, 240, 138, 0.96), rgba(255, 255, 255, 0.45) 62%, transparent 80%);
+}
+
+[data-theme="christmas"] .fm-rotor::after,
+.xmas-scratch-santa .fm-rotor::after {
+  background: #fde047;
+}
+
+[data-theme="christmas-day"] .fm-rotor::before {
+  background: radial-gradient(closest-side, rgba(185, 28, 28, 0.92), rgba(250, 204, 21, 0.45) 62%, transparent 80%);
+}
+
+[data-theme="christmas-day"] .fm-rotor::after {
+  background: #b91c1c;
+}
+
+/* --- Santa Screen-Scratch Theme Transition --- */
+.xmas-scratch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.xmas-scratch-overlay canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.xmas-scratch-santa {
+  position: fixed;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%) scale(2.1);
+  z-index: 9999;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+}
+
+/* --- Solid-color Trees & Objects on Hero Wave Ground --- */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ground-decor {
+  display: block;
+  position: absolute;
+  bottom: 16px;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ground-left {
+  left: max(18px, 4%);
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ground-right {
+  right: max(18px, 4%);
+}
+
+@media (max-width: 760px) {
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ground-decor {
+    bottom: 2px;
+    transform: scale(0.58);
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ground-left {
+    left: -18px;
+    transform-origin: bottom left;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ground-right {
+    right: -18px;
+    transform-origin: bottom right;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-hero-tree svg {
+    width: 300px;
+    height: auto;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-hang {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-part {
+    font-size: 10.5px;
+    padding: 5px 12px;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ornaments {
+    margin-top: -8px;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-string {
+    height: 11px;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ball {
+    font-size: 16px;
+  }
+  .xmas-santa-modal {
+    padding: 22px 18px 20px;
+  }
+  .xmas-santa-stage {
+    height: 128px;
+  }
+}
+
+/* --- Mascot Interactive Christmas Theme Prompt (all themes) --- */
+.fab-bubble.xmas-ask {
+  display: block;
+  max-width: 220px;
+  padding: 10px 12px;
+  pointer-events: auto;
+  text-align: left;
+  font-size: 12.5px;
+}
+
+.xmas-ask-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.xmas-ask-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.xmas-ask-btn:hover {
+  transform: translateY(-1px);
+}
+
+.xmas-ask-btn.yes {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  color: #ffffff;
+}
+
+.xmas-ask-btn.no {
+  background: var(--card-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+/* --- Big Center-Screen Santa Invitation Popup --- */
+.xmas-santa-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(8, 12, 22, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.xmas-santa-backdrop.show {
+  opacity: 1;
+}
+
+.xmas-santa-modal {
+  width: min(410px, 100%);
+  background: var(--card);
+  color: var(--text);
+  border: 2px solid rgba(220, 38, 38, 0.45);
+  border-radius: 22px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.45);
+  transform: scale(0.9) translateY(14px);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.xmas-santa-backdrop.show .xmas-santa-modal {
+  transform: scale(1) translateY(0);
+}
+
+.xmas-santa-modal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #dc2626, #eab308, #16a34a);
+}
+
+.xmas-santa-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 150px;
+  margin-bottom: 10px;
+}
+
+@keyframes santaEntrance {
+  0% { opacity: 0; transform: translateY(-44px) scale(0.8) rotate(-14deg); }
+  55% { opacity: 1; transform: translateY(8px) scale(2.5) rotate(8deg); }
+  78% { transform: translateY(-4px) scale(2.3) rotate(-4deg); }
+  100% { opacity: 1; transform: translateY(0) scale(2.35) rotate(0deg); }
+}
+
+@keyframes santaFloat {
+  0%, 100% { transform: translateY(0) scale(2.35) rotate(-3deg); }
+  50% { transform: translateY(-6px) scale(2.38) rotate(3deg); }
+}
+
+.xmas-santa-stage .ebot {
+  transform: scale(2.35);
+  transform-origin: center center;
+  animation:
+    santaEntrance 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    santaFloat 2.6s ease-in-out 0.8s infinite;
+}
+
+.xmas-hl {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 7px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  box-shadow: 0 3px 10px -2px rgba(220, 38, 38, 0.45);
+}
+
+.xmas-santa-modal h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.xmas-santa-modal p {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.xmas-santa-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@keyframes xmasHangIn {
+  0% { opacity: 0; transform: translateY(-42px) rotate(-5deg); }
+  65% { opacity: 1; transform: translateY(5px) rotate(2.5deg); }
+  85% { transform: translateY(-2px) rotate(-1.5deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-hang {
+  display: inline-flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  position: relative;
+  z-index: 3;
+  margin-bottom: 14px;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-part {
+  position: relative;
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  border: 1px solid rgba(254, 240, 138, 0.45);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 18px rgba(220, 38, 38, 0.4);
+  transform-origin: top center;
+  opacity: 0;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-part::before {
+  content: "";
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  width: 1.5px;
+  height: 24px;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, transparent, rgba(250, 204, 21, 0.85));
+  pointer-events: none;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-part.p1 {
+  animation:
+    xmasHangIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards,
+    xmas-sway 3.6s ease-in-out 2.1s infinite;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-part.p2 {
+  animation:
+    xmasHangIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.75s forwards,
+    xmas-sway 3.6s ease-in-out 2.65s infinite;
+}
+
+/* Keep .biaac-tiles i exact same size/padding/font-size; only style colors */
+[data-theme="christmas"] .biaac-tiles i {
+  background: rgba(21, 44, 32, 0.96);
+  border-color: rgba(250, 204, 21, 0.55);
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="christmas-day"] .biaac-tiles i {
+  background: #ffffff;
+  border-color: rgba(220, 38, 38, 0.35);
+  box-shadow: 0 10px 24px -10px rgba(185, 28, 28, 0.2);
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .biaac-tiles i.aa {
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  border-color: rgba(254, 240, 138, 0.6);
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .biaac-tiles i.aa b {
+  -webkit-text-fill-color: #ffffff;
+}
+
+/* Restrained swaying ornaments */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ornaments {
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+  margin-top: -12px;
+  margin-bottom: 6px;
+  position: relative;
+  z-index: 2;
+  opacity: 0.85;
+}
+
+@keyframes xmas-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ornament {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: xmas-sway 3.4s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-string {
+  width: 1.5px;
+  height: 16px;
+  background: linear-gradient(to bottom, rgba(234, 179, 8, 0.65), rgba(234, 179, 8, 0.2));
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ball {
+  font-size: 20px;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
+}
+
+/* --- Highlighted Cards, Meta Pills & Countdown --- */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .card {
+  border-width: 1.5px;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .card:not(.reg-detail):not(.reg-list):not(.pg-rail):not(.ci-arrived):not(.ticket) {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-theme="christmas"] .card {
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="christmas"] .card:hover,
+[data-theme="christmas"] .feature-card:hover {
+  border-color: rgba(250, 204, 21, 0.55);
+  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.25), var(--shadow);
+}
+
+[data-theme="christmas-day"] .card:hover,
+[data-theme="christmas-day"] .feature-card:hover {
+  border-color: rgba(220, 38, 38, 0.45);
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.16), var(--shadow);
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .card:not(.reg-detail):not(.reg-list):not(.pg-rail):not(.ci-arrived):not(.ticket)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, #dc2626, #eab308, #16a34a);
+}
+
+[data-theme="christmas"] .feature-icon {
+  background: rgba(220, 38, 38, 0.22);
+  border: 1.5px solid rgba(250, 204, 21, 0.45);
+  box-shadow: 0 6px 16px -6px rgba(220, 38, 38, 0.5);
+}
+
+[data-theme="christmas-day"] .feature-icon {
+  background: rgba(220, 38, 38, 0.1);
+  border: 1.5px solid rgba(220, 38, 38, 0.3);
+  box-shadow: 0 6px 14px -6px rgba(220, 38, 38, 0.2);
+}
+
+[data-theme="christmas"] .feature-card h3 {
+  color: #fef08a;
+}
+
+[data-theme="christmas-day"] .feature-card h3 {
+  color: #991b1b;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .count-box,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .hero-meta > div {
+  background: var(--card);
+  border-width: 1.5px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* --- Highlighted Buttons --- */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .btn.primary {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  border: 1px solid rgba(254, 240, 138, 0.5);
+  color: #ffffff;
+  box-shadow: 0 8px 24px -4px rgba(220, 38, 38, 0.55);
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .btn.primary:hover {
+  background: linear-gradient(135deg, #f87171, #dc2626);
+  box-shadow: 0 12px 28px -4px rgba(220, 38, 38, 0.68);
+}
+
+[data-theme="christmas"] .btn.ghost {
+  background: #1a3b29;
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  color: #ffffff;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="christmas"] .btn.ghost:hover {
+  background: #234d36;
+  border-color: #fde047;
+}
+
+[data-theme="christmas-day"] .btn.ghost {
+  background: #ffffff;
+  border: 1.5px solid rgba(185, 28, 28, 0.45);
+  color: #991b1b;
+  box-shadow: 0 4px 14px -4px rgba(185, 28, 28, 0.16);
+}
+
+[data-theme="christmas-day"] .btn.ghost:hover {
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+
+/* --- Scrollbars --- */
+[data-theme="christmas"]::-webkit-scrollbar,
+[data-theme="christmas-day"]::-webkit-scrollbar {
+  width: 10px;
+}
+
+[data-theme="christmas"]::-webkit-scrollbar-track {
+  background: #0a160f;
+}
+
+[data-theme="christmas-day"]::-webkit-scrollbar-track {
+  background: #fef2e4;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"])::-webkit-scrollbar-thumb {
+  background: repeating-linear-gradient(-45deg, #dc2626 0 5px, #fff 5px 10px);
+  border-radius: 8px;
+}
+
+/* ==========================================================================
+   DOOMSDAY & MARVEL THEMES (Night: Latverian Citadel; Day: Stark-Latveria)
+   ========================================================================== */
+.doom-hud-bar,
+.doom-embers,
+.doom-portal-bg,
+.doom-dossier-tag {
+  display: none;
+}
+
+/* --- Doomsday Night (Latverian Citadel / Arcane Emerald & Steel) --- */
+[data-theme="doomsday"] {
+  --bg: #080d0a;
+  --bg-2: #0f1812;
+  --card: #121e17;
+  --card-2: #18291f;
+  --border: rgba(74, 222, 128, 0.38);
+  --border-soft: rgba(220, 38, 38, 0.28);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #22c55e;
+  --accent-2: #dc2626;
+  --accent-3: #eab308;
+  --accent-ink: #15803d;
+  --green: #4ade80;
+  --amber: #facc15;
+  --red: #f87171;
+  --danger: var(--red);
+  --shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 18px 40px -12px rgba(0, 0, 0, 0.7);
+  --shadow-sm: 0 3px 8px rgba(0, 0, 0, 0.35), 0 10px 24px -8px rgba(0, 0, 0, 0.55);
+  --ring: 0 0 0 3px rgba(74, 222, 128, 0.36);
+  --bg-glow:
+    radial-gradient(ellipse at 50% 0%, rgba(34, 197, 94, 0.16), transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(220, 38, 38, 0.1), transparent 45%),
+    #080d0a;
+  --nav-bg: rgba(8, 13, 10, 0.94);
+}
+
+/* --- Doomsday Day (Stark-Latveria Daylight / Titanium & Emerald) --- */
+[data-theme="doomsday-day"] {
+  --bg: #f3f6f4;
+  --bg-2: #e7ede9;
+  --card: #ffffff;
+  --card-2: #f4f8f5;
+  --border: rgba(21, 128, 61, 0.28);
+  --border-soft: rgba(185, 28, 28, 0.22);
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #15803d;
+  --accent-2: #dc2626;
+  --accent-3: #b45309;
+  --accent-ink: #166534;
+  --green: #15803d;
+  --amber: #b45309;
+  --red: #dc2626;
+  --danger: var(--red);
+  --shadow: 0 6px 16px rgba(15, 23, 42, 0.08), 0 18px 38px -12px rgba(21, 128, 61, 0.16);
+  --shadow-sm: 0 3px 8px rgba(15, 23, 42, 0.06), 0 8px 20px -8px rgba(21, 128, 61, 0.1);
+  --ring: 0 0 0 3px rgba(21, 128, 61, 0.24);
+  --bg-glow:
+    radial-gradient(ellipse at 18% 0%, rgba(21, 128, 61, 0.09), transparent 50%),
+    radial-gradient(ellipse at 82% 8%, rgba(220, 38, 38, 0.07), transparent 50%),
+    #f3f6f4;
+  --nav-bg: rgba(243, 246, 244, 0.96);
+}
+
+/* --- Shared Doomsday Effects & Layout --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-embers {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .hero > h1,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .hero > .countdown,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .hero > .hero-meta,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .hero > .hero-cta,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .container,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .card,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .btn {
+  position: relative;
+  z-index: 3;
+}
+
+/* --- Top Stark-Latveria Incursion Telemetry Bar --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  height: 24px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4ade80;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(20, 83, 45, 0.85), rgba(127, 29, 29, 0.85));
+  border-bottom: 1px solid rgba(74, 222, 128, 0.45);
+  box-shadow: 0 2px 14px rgba(34, 197, 94, 0.25);
+  position: relative;
+  z-index: 25;
+  pointer-events: none;
+}
+
+[data-theme="doomsday-day"] .doom-hud-bar {
+  color: #ffffff;
+}
+
+@keyframes doomSpinCW {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes doomSpinCCW {
+  from { transform: translate(-50%, -50%) rotate(360deg); }
+  to { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+/* --- Counter-Rotating Multiverse Portal Rings behind Hero --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-portal-bg {
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 560px;
+  height: 560px;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  opacity: 0.24;
+  pointer-events: none;
+}
+
+[data-theme="doomsday-day"] .doom-portal-bg {
+  opacity: 0.14;
+}
+
+.doom-portal-bg svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.doom-ring-outer {
+  animation: doomSpinCW 38s linear infinite;
+}
+
+.doom-ring-inner {
+  animation: doomSpinCCW 22s linear infinite;
+}
+
+/* --- Doctor Doom Mascot Outfit (active in Doomsday themes OR when .is-doom is set) --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-antenna,
+.is-doom .eb-antenna {
+  background: #166534;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-antenna::after,
+.is-doom .eb-antenna::after {
+  top: -10px;
+  width: 8px;
+  height: 8px;
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.95);
+  animation: none;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-head,
+.is-doom .eb-head {
+  overflow: visible;
+  background: linear-gradient(180deg, #94a3b8 0%, #64748b 65%, #475569 100%);
+  border: 1.5px solid #334155;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Latverian emerald hood/cowl */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-head::before,
+.is-doom .eb-head::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: -3px;
+  right: -3px;
+  height: 17px;
+  background: linear-gradient(180deg, #16a34a 0%, #14532d 100%);
+  border-radius: 16px 16px 6px 6px;
+  border: 1.5px solid #052e16;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* Steel brow plate / mask rim */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-head::after,
+.is-doom .eb-head::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 1px;
+  right: 1px;
+  height: 4px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #475569, #cbd5e1, #475569);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* Glowing green Doom eyes */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-eye,
+.is-doom .eb-eye {
+  background: #4ade80;
+  box-shadow: 0 0 6px #4ade80, 0 0 2px #ffffff;
+}
+
+/* Iron mask vent mouth */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-mouth,
+.is-doom .eb-mouth {
+  background: repeating-linear-gradient(90deg, #1e293b 0 2px, #94a3b8 2px 3.5px);
+  bottom: 5px;
+  border-radius: 2px;
+}
+
+/* Armored steel torso + Latverian green tunic + gold clasps */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-body,
+.is-doom .eb-body {
+  background: linear-gradient(180deg, #15803d 0 28%, #64748b 28% 72%, #14532d 72% 100%);
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.25), 0 4px 10px -4px rgba(22, 163, 74, 0.55);
+}
+
+/* Emerald cloak collar */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-body::before,
+.is-doom .eb-body::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 2px;
+  right: 2px;
+  height: 7px;
+  border-radius: 0 0 10px 10px;
+  background: #16a34a;
+  border-bottom: 1.5px solid #052e16;
+}
+
+/* Glowing green & gold Doom chest clasp */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-body::after,
+.is-doom .eb-body::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  border: 1.5px solid #fde047;
+  box-shadow: 0 0 7px rgba(74, 222, 128, 0.85);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-arm,
+.is-doom .eb-arm {
+  background: linear-gradient(180deg, #64748b, #334155);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-legs i,
+.is-doom .eb-legs i {
+  background: #1e293b;
+}
+
+/* --- Doom Arcane Rotor (Fans) --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .fm-rotor,
+.doom-portal-bot .fm-rotor {
+  top: -15px;
+  width: 54px;
+  height: 7px;
+}
+
+.doom-portal-bot .fm-rotor {
+  opacity: 1;
+}
+
+[data-theme="doomsday"] .fm-rotor::before,
+.doom-portal-bot .fm-rotor::before {
+  background: radial-gradient(closest-side, rgba(74, 222, 128, 0.96), rgba(250, 204, 21, 0.4) 62%, transparent 80%);
+}
+
+[data-theme="doomsday"] .fm-rotor::after,
+.doom-portal-bot .fm-rotor::after {
+  background: #4ade80;
+}
+
+[data-theme="doomsday-day"] .fm-rotor::before {
+  background: radial-gradient(closest-side, rgba(21, 128, 61, 0.92), rgba(220, 38, 38, 0.4) 62%, transparent 80%);
+}
+
+[data-theme="doomsday-day"] .fm-rotor::after {
+  background: #15803d;
+}
+
+/* --- Multiverse Incursion Portal Reveal Transition --- */
+.doom-incursion-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.45s ease;
+}
+
+.doom-incursion-overlay canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.doom-portal-bot {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(2.4);
+  z-index: 9999;
+  pointer-events: none;
+  filter: drop-shadow(0 0 22px rgba(74, 222, 128, 0.85));
+}
+
+@keyframes doomQuake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4px, 3px); }
+  40% { transform: translate(4px, -3px); }
+  60% { transform: translate(-3px, -2px); }
+  80% { transform: translate(3px, 2px); }
+}
+
+body.doom-shaking {
+  animation: doomQuake 0.38s ease-in-out 2;
+}
+
+/* --- Doom Mascot Chaos Effects (triggered on every Doom act) --- */
+@keyframes doomCharMelt {
+  0% {
+    transform: translate(0, 0) scaleX(1) scaleY(1);
+    opacity: 1;
+    filter: none;
+  }
+  20% {
+    transform: translate(0, 8px) scaleX(0.82) scaleY(1.75);
+    color: #4ade80;
+    text-shadow: 0 8px 14px rgba(74, 222, 128, 0.85);
+    opacity: 1;
+  }
+  58% {
+    transform: translate(var(--melt-x, 4px), var(--melt-dist, 140px)) scaleX(0.55) scaleY(2.3);
+    color: #86efac;
+    text-shadow: 0 14px 20px rgba(34, 197, 94, 0.9);
+    opacity: 0.25;
+  }
+  75% {
+    transform: translate(var(--melt-x, 4px), calc(var(--melt-dist, 140px) + 24px)) scaleX(1.6) scaleY(0.35);
+    opacity: 0;
+  }
+  88% {
+    transform: translate(0, -6px) scaleX(1) scaleY(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+    filter: none;
+  }
+}
+
+.doom-melt-char {
+  display: inline-block;
+  transform-origin: top center;
+  animation: doomCharMelt 4.6s cubic-bezier(0.45, 0, 0.55, 1) var(--melt-delay, 0s) forwards;
+}
+
+body.doom-melting .hero,
+body.doom-melting .container {
+  filter: url(#doomMeltFilter);
+}
+
+.doom-melt-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 9992;
+  pointer-events: none;
+}
+
+@keyframes doomGravityDrop {
+  0%   { transform: translateY(0) rotate(0deg); }
+  16%  { transform: translateY(52px) rotate(var(--doom-rot, 9deg)); }
+  45%  { transform: translateY(62px) rotate(calc(var(--doom-rot, 9deg) * -1)); }
+  78%  { transform: translateY(48px) rotate(var(--doom-rot, 7deg)); }
+  90%  { transform: translateY(-6px) rotate(0deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+body.doom-falling .biaac-tiles i,
+body.doom-falling .biaac-name,
+body.doom-falling .count-box,
+body.doom-falling .card {
+  animation: doomGravityDrop 4.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+body.doom-falling .biaac-tiles i:nth-child(odd),
+body.doom-falling .card:nth-child(odd) {
+  --doom-rot: -9deg;
+  animation-delay: 0.06s;
+}
+
+body.doom-falling .biaac-tiles i:nth-child(even),
+body.doom-falling .card:nth-child(even) {
+  --doom-rot: 11deg;
+  animation-delay: 0.14s;
+}
+
+@keyframes doomGlitch {
+  0%, 100% { transform: translate(0); filter: none; }
+  15% { transform: translate(-6px, 2px) skewX(3deg); filter: hue-rotate(40deg) contrast(1.3); }
+  30% { transform: translate(6px, -3px) skewX(-4deg); filter: invert(0.08) saturate(1.8); }
+  45% { transform: translate(-4px, -2px) skewX(2deg); }
+  60% { transform: translate(5px, 3px) skewX(-2deg); filter: hue-rotate(-35deg); }
+  80% { transform: translate(-2px, 1px); }
+}
+
+body.doom-glitching .hero,
+body.doom-glitching .container {
+  animation: doomGlitch 0.85s steps(2, end) 5;
+}
+
+@keyframes doomWarp {
+  0%, 100% { filter: none; }
+  25% { filter: hue-rotate(65deg) contrast(1.25) saturate(1.7); }
+  65% { filter: hue-rotate(-45deg) contrast(1.2) saturate(1.5); }
+}
+
+body.doom-warping {
+  animation: doomWarp 4.4s ease-in-out;
+}
+
+@keyframes doomFloatChaos {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-10px) rotate(-1.5deg); }
+  75% { transform: translateY(8px) rotate(1.5deg); }
+}
+
+body.doom-storm .card,
+body.doom-storm .count-box {
+  animation: doomFloatChaos 1.8s ease-in-out infinite;
+}
+
+.doom-lightning-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 9995;
+  pointer-events: none;
+  background: radial-gradient(circle at 80% 80%, rgba(74, 222, 128, 0.35), rgba(220, 38, 38, 0.14) 50%, transparent 80%);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.doom-lightning-flash.on {
+  opacity: 1;
+}
+
+.doom-lightning-flash svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.doom-shockwave-ring {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 4px solid #4ade80;
+  box-shadow: 0 0 28px #4ade80, inset 0 0 24px rgba(220, 38, 38, 0.65);
+  z-index: 9995;
+  pointer-events: none;
+  transform: translate(50%, 50%) scale(1);
+  opacity: 0.95;
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.4s ease;
+}
+
+.doom-shockwave-ring.expand {
+  transform: translate(50%, 50%) scale(65);
+  opacity: 0;
+}
+
+@keyframes doomRogueFly {
+  0% {
+    transform: translateX(calc(var(--doom-dir, 1) * -15vw)) rotate(0deg) scale(0.7);
+    opacity: 0;
+  }
+  15% { opacity: 0.95; }
+  85% { opacity: 0.95; }
+  100% {
+    transform: translateX(calc(var(--doom-dir, 1) * 115vw)) rotate(540deg) scale(1.4);
+    opacity: 0;
+  }
+}
+
+.doom-rogue-glyph {
+  position: fixed;
+  left: 0;
+  font-size: 32px;
+  z-index: 9994;
+  pointer-events: none;
+  filter: drop-shadow(0 0 12px rgba(74, 222, 128, 0.75));
+  animation: doomRogueFly 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* --- Doom Mascot Casting Aura (makes it obvious HE is doing the magic) --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) #chatFab.doom-casting .ebot {
+  filter: drop-shadow(0 0 14px #4ade80) drop-shadow(0 0 28px rgba(34, 197, 94, 0.75));
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) #chatFab.doom-casting .eb-eye {
+  background: #ffffff;
+  box-shadow: 0 0 10px #4ade80, 0 0 18px #4ade80;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) #chatFab.doom-casting .eb-arm {
+  box-shadow: 0 0 10px #4ade80;
+}
+
+.doom-impact-ring {
+  position: fixed;
+  width: 30px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid #4ade80;
+  box-shadow: 0 0 18px #4ade80, inset 0 0 10px rgba(250, 204, 21, 0.7);
+  z-index: 9995;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.5);
+  opacity: 0.95;
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s ease;
+}
+
+.doom-impact-ring.boom {
+  transform: translate(-50%, -50%) scale(16);
+  opacity: 0;
+}
+
+/* --- Avengers Mascot Outfits (Iron Man, Captain America, Thor) --- */
+
+/* ====== IRON MAN ====== */
+/* Helmet: bold red + gold faceplate, glowing slit eyes, arc reactor pulsing */
+.is-ironman .eb-antenna { background: #dc2626; height: 6px; width: 3px; }
+.is-ironman .eb-antenna::after {
+  background: #38bdf8;
+  box-shadow: 0 0 14px #38bdf8, 0 0 6px #fff;
+  animation: ironPulse 1.4s ease-in-out infinite;
+  width: 9px; height: 9px;
+}
+@keyframes ironPulse {
+  0%,100% { box-shadow: 0 0 10px #38bdf8, 0 0 4px #fff; transform: translateX(-50%) scale(1); }
+  50% { box-shadow: 0 0 20px #38bdf8, 0 0 10px #fff, 0 0 28px rgba(56,189,248,0.4); transform: translateX(-50%) scale(1.15); }
+}
+.is-ironman .eb-head {
+  background: #dc2626;
+  border: 2px solid #991b1b;
+  overflow: visible;
+  border-radius: 10px 10px 8px 8px;
+}
+/* Gold faceplate — big, clean, unmistakable */
+.is-ironman .eb-head::before {
+  content: "";
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 14px;
+  background: #facc15;
+  border-radius: 3px 3px 8px 8px;
+  border: 1.5px solid #ca8a04;
+  box-shadow: inset 0 -2px 4px rgba(0,0,0,0.2);
+}
+/* Glowing slit eyes — instantly Iron Man */
+.is-ironman .eb-eye {
+  width: 8px;
+  height: 3px;
+  border-radius: 1px;
+  background: #e0f2fe;
+  box-shadow: 0 0 10px #38bdf8, 0 0 20px rgba(56,189,248,0.6), 0 0 4px #fff;
+  z-index: 2;
+  animation: ironEyeGlow 2s ease-in-out infinite;
+}
+@keyframes ironEyeGlow {
+  0%,100% { box-shadow: 0 0 8px #38bdf8, 0 0 4px #fff; }
+  50% { box-shadow: 0 0 16px #38bdf8, 0 0 24px rgba(56,189,248,0.5), 0 0 6px #fff; }
+}
+.is-ironman .eb-mouth {
+  width: 10px;
+  height: 1.5px;
+  background: #7f1d1d;
+  z-index: 2;
+}
+/* Body: red with big bright Arc Reactor — the MONEY detail */
+.is-ironman .eb-body {
+  background: linear-gradient(180deg, #dc2626 0 38%, #b91c1c 38% 100%);
+  border: 1.5px solid #991b1b;
+}
+.is-ironman .eb-body::after {
+  content: "";
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0 30%, #38bdf8 30% 55%, #0284c7 55% 100%);
+  border: 2px solid #0369a1;
+  box-shadow: 0 0 16px #38bdf8, 0 0 8px #fff, 0 0 32px rgba(56,189,248,0.4);
+  animation: arcReactor 1.6s ease-in-out infinite;
+}
+@keyframes arcReactor {
+  0%,100% { box-shadow: 0 0 12px #38bdf8, 0 0 6px #fff; }
+  50% { box-shadow: 0 0 22px #38bdf8, 0 0 12px #fff, 0 0 38px rgba(56,189,248,0.5); }
+}
+/* Arms: red with gold gauntlets (bottom) */
+.is-ironman .eb-arm {
+  background: linear-gradient(180deg, #dc2626 0 50%, #facc15 50% 100%);
+  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.6);
+  border-radius: 3px;
+}
+/* Repulsor glow on hands */
+.is-ironman .eb-arm::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8, 0 0 4px #fff;
+  animation: ironPulse 1.4s ease-in-out infinite;
+}
+.is-ironman .eb-legs i {
+  background: linear-gradient(180deg, #dc2626 0 60%, #facc15 60% 100%);
+  box-shadow: 0 4px 10px rgba(56, 189, 248, 0.7);
+}
+
+/* ====== CAPTAIN AMERICA ====== */
+/* Helmet: deep blue with big white A, wing accents, exposed jaw */
+.is-cap .eb-antenna { background: #1d4ed8; height: 6px; }
+.is-cap .eb-antenna::after {
+  background: #f8fafc;
+  box-shadow: 0 0 8px #93c5fd;
+  animation: none;
+  width: 8px; height: 8px;
+}
+.is-cap .eb-head {
+  background: linear-gradient(180deg, #1d4ed8 0 58%, #fde68a 58% 100%);
+  border: 2px solid #1e3a8a;
+  overflow: visible;
+  border-radius: 11px;
+}
+/* Big white "A" on the helmet — the defining Cap symbol */
+.is-cap .eb-head::before {
+  content: "A";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1;
+  text-shadow: 0 0 6px rgba(255,255,255,0.6), 0 1px 2px rgba(0,0,0,0.5);
+  z-index: 2;
+}
+/* Helmet wing accents (left) */
+.is-cap .eb-head::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: -5px;
+  width: 6px;
+  height: 8px;
+  background: #ffffff;
+  clip-path: polygon(100% 0, 0 30%, 100% 100%);
+}
+/* Exposed chin/jaw — skin-colored bottom of head */
+.is-cap .eb-eye { background: #1e3a8a; border-radius: 50%; width: 6px; height: 6px; }
+.is-cap .eb-mouth { background: #1e3a8a; width: 7px; height: 2px; border-radius: 1px; }
+/* Body: Stars & Stripes — alternating red/white/blue bands */
+.is-cap .eb-body {
+  background:
+    linear-gradient(180deg,
+      #1d4ed8 0 30%,
+      #dc2626 30% 42%,
+      #f8fafc 42% 54%,
+      #dc2626 54% 66%,
+      #f8fafc 66% 78%,
+      #dc2626 78% 100%);
+  border: 1.5px solid #1e3a8a;
+}
+/* Big white star on chest — prominent & unmistakable */
+.is-cap .eb-body::after {
+  content: "★";
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+  color: #ffffff;
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(255,255,255,0.7), 0 1px 3px rgba(0,0,0,0.6);
+}
+.is-cap .eb-arm { background: #1d4ed8; border-radius: 3px; }
+/* Cap's right arm has a small wing detail */
+.is-cap .eb-arm.r::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: -4px;
+  width: 5px;
+  height: 6px;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 30%, 0 100%);
+}
+.is-cap .eb-legs i { background: #991b1b; }
+
+/* ====== THOR ====== */
+/* Winged helmet on blonde hair, red cape, Asgardian armor, lightning aura */
+.is-thor .eb-antenna { background: #94a3b8; height: 5px; }
+.is-thor .eb-antenna::after {
+  background: #60a5fa;
+  box-shadow: 0 0 14px #60a5fa, 0 0 6px #fff;
+  animation: thorCrackle 0.8s ease-in-out infinite;
+  width: 9px; height: 9px;
+}
+@keyframes thorCrackle {
+  0%,100% { box-shadow: 0 0 10px #60a5fa, 0 0 4px #fff; opacity: 1; }
+  25% { box-shadow: 0 0 22px #3b82f6, 0 0 12px #fff, 0 0 32px rgba(59,130,246,0.5); opacity: 0.85; }
+  50% { box-shadow: 0 0 8px #60a5fa, 0 0 3px #fff; opacity: 1; }
+  75% { box-shadow: 0 0 18px #2563eb, 0 0 10px #fff, 0 0 28px rgba(37,99,235,0.6); opacity: 0.9; }
+}
+.is-thor .eb-head {
+  background: linear-gradient(180deg, #94a3b8 0 38%, #fde68a 38% 72%, #eab308 72% 100%);
+  border: 2px solid #475569;
+  overflow: visible;
+  border-radius: 10px;
+}
+/* BIG helmet wings — left */
+.is-thor .eb-head::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: -10px;
+  width: 12px;
+  height: 16px;
+  background: #e2e8f0;
+  clip-path: polygon(100% 30%, 0 0, 30% 100%, 100% 85%);
+  filter: drop-shadow(0 0 3px rgba(148,163,184,0.6));
+}
+/* BIG helmet wings — right */
+.is-thor .eb-head::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  width: 12px;
+  height: 16px;
+  background: #e2e8f0;
+  clip-path: polygon(0 30%, 100% 0, 70% 100%, 0 85%);
+  filter: drop-shadow(0 0 3px rgba(148,163,184,0.6));
+}
+/* Blonde hair/beard visible below helmet */
+.is-thor .eb-eye {
+  background: #bfdbfe;
+  box-shadow: 0 0 10px #3b82f6, 0 0 4px #fff;
+  animation: thorCrackle 0.8s ease-in-out infinite;
+}
+.is-thor .eb-mouth {
+  width: 8px; height: 2px;
+  background: #d4a44a;
+  border-radius: 1px;
+}
+/* Asgardian armor — dark with metallic disc details */
+.is-thor .eb-body {
+  background: linear-gradient(180deg, #1e293b 0 60%, #334155 60% 100%);
+  border: 1.5px solid #475569;
+}
+/* BIG RED CAPE — the most recognizable Thor feature */
+.is-thor .eb-body::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -8px;
+  right: -8px;
+  bottom: -8px;
+  background: linear-gradient(180deg, #dc2626 0 40%, #b91c1c 40% 70%, #991b1b 70% 100%);
+  border-radius: 4px 4px 12px 12px;
+  z-index: -1;
+  box-shadow: 0 4px 12px rgba(220,38,38,0.4);
+  animation: capeBlow 2.4s ease-in-out infinite;
+}
+@keyframes capeBlow {
+  0%,100% { transform: scaleX(1) skewX(0deg); }
+  25% { transform: scaleX(1.06) skewX(-2deg); }
+  50% { transform: scaleX(0.96) skewX(1deg); }
+  75% { transform: scaleX(1.04) skewX(-1deg); }
+}
+/* Metallic chest circles (Asgardian armor detail) */
+.is-thor .eb-body::after {
+  content: "";
+  position: absolute;
+  top: 32%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 8px;
+  background: radial-gradient(circle at 24% 50%, #cbd5e1 3px, transparent 3.5px),
+              radial-gradient(circle at 76% 50%, #cbd5e1 3px, transparent 3.5px);
+}
+/* Arms: dark armor with silver gauntlets */
+.is-thor .eb-arm {
+  background: linear-gradient(180deg, #475569 0 55%, #94a3b8 55% 100%);
+  border-radius: 3px;
+}
+.is-thor .eb-legs i { background: #0f172a; }
+/* Lightning crackle aura around Thor (the character identifier at any distance) */
+.is-thor::after {
+  content: "⚡";
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  font-size: 14px;
+  animation: thorZap 1.2s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px #3b82f6);
+  z-index: 5;
+}
+@keyframes thorZap {
+  0%,100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  30% { opacity: 0.4; transform: scale(0.8) rotate(-15deg); }
+  60% { opacity: 1; transform: scale(1.2) rotate(10deg); }
+  80% { opacity: 0.6; transform: scale(0.9) rotate(-5deg); }
+}
+
+/* Iconic handheld SVG props (Cap's Shield, Thor's Mjolnir) — BIGGER */
+.avenger-prop {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.avenger-prop.shield {
+  top: 42%;
+  right: -18px;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+}
+
+.avenger-prop.mjolnir {
+  top: 24%;
+  right: -18px;
+  transform: rotate(22deg);
+  filter: drop-shadow(0 0 10px rgba(96, 165, 250, 0.9));
+}
+
+/* Character-specific flight trails */
+.avenger-trail {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9992;
+  border-radius: 50%;
+  animation: trailFade 0.6s ease-out forwards;
+}
+@keyframes trailFade {
+  0% { opacity: 0.8; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.2); }
+}
+.avenger-trail.iron { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; width: 6px; height: 6px; }
+.avenger-trail.cap { background: #ef4444; box-shadow: 0 0 6px #ef4444; width: 4px; height: 4px; }
+.avenger-trail.thor { background: #60a5fa; box-shadow: 0 0 10px #3b82f6; width: 5px; height: 5px; }
+/* Thor gets a jagged lightning trail instead of dots */
+.avenger-trail.thor { border-radius: 0; clip-path: polygon(50% 0%, 100% 40%, 70% 40%, 90% 100%, 20% 55%, 50% 55%); width: 8px; height: 10px; }
+.avenger-trail.spidey { background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 6px #ffffff; width: 4px; height: 4px; }
+
+/* ====== SPIDER-MAN ====== */
+.is-spiderman .eb-antenna { background: #dc2626; height: 4px; }
+.is-spiderman .eb-antenna::after {
+  background: #ffffff;
+  box-shadow: 0 0 6px #ffffff;
+  animation: none;
+  width: 6px;
+  height: 6px;
+}
+.is-spiderman .eb-head {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, rgba(15, 23, 42, 0.25) 6px 7px),
+    repeating-linear-gradient(0deg, transparent 0 5px, rgba(15, 23, 42, 0.22) 5px 6px),
+    #dc2626;
+  border: 2px solid #991b1b;
+  overflow: visible;
+  border-radius: 11px;
+}
+/* Big iconic white angular Spider-Man eyes */
+.is-spiderman .eb-eye {
+  width: 10px;
+  height: 7px;
+  background: #ffffff;
+  border: 1.5px solid #0f172a;
+  border-radius: 2px 8px 2px 6px;
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+  animation: none;
+}
+.is-spiderman .eb-eye:last-of-type {
+  border-radius: 8px 2px 6px 2px;
+}
+.is-spiderman .eb-mouth { display: none; }
+/* Red & blue suit with spider emblem */
+.is-spiderman .eb-body {
+  background: linear-gradient(90deg, #1d4ed8 0 24%, #dc2626 24% 76%, #1d4ed8 76% 100%);
+  border: 1.5px solid #1e3a8a;
+}
+.is-spiderman .eb-body::after {
+  content: "🕷";
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 9px;
+  line-height: 1;
+  filter: brightness(0);
+}
+.is-spiderman .eb-arm {
+  background: linear-gradient(180deg, #1d4ed8 0 48%, #dc2626 48% 100%);
+  border-radius: 3px;
+}
+.is-spiderman .eb-legs i {
+  background: linear-gradient(180deg, #1d4ed8 0 55%, #dc2626 55% 100%);
+}
+/* White silk swing line above Spider-Man */
+.is-spiderman::before {
+  content: "";
+  position: absolute;
+  bottom: 92%;
+  left: 50%;
+  width: 1.5px;
+  height: 42px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* --- Thor Thunder Strike & Spider-Man Web FX --- */
+.thor-thunder-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 9996;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--tx, 50%) var(--ty, 40%), rgba(191, 219, 254, 0.65), rgba(59, 130, 246, 0.18) 45%, transparent 72%);
+  animation: thorFlash 0.55s ease-out forwards;
+}
+@keyframes thorFlash {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  35% { opacity: 0.25; }
+  55% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+.thor-thunder-ring {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid #93c5fd;
+  box-shadow: 0 0 22px #3b82f6, inset 0 0 14px #ffffff;
+  z-index: 9995;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: thorRing 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes thorRing {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(7.5); }
+}
+.spidey-web-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 9995;
+  pointer-events: none;
+  animation: webFade 1.15s ease-out forwards;
+}
+.spidey-web-fx svg,
+.avenger-fx-layer svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@keyframes webFade {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  78% { opacity: 0.94; }
+  100% { opacity: 0; }
+}
+
+.avenger-fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9995;
+  pointer-events: none;
+}
+
+.avenger-spark {
+  position: fixed;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9996;
+  animation: avSparkFly 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes avSparkFly {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--sx, 20px)), calc(-50% + var(--sy, -20px))) scale(0.15); }
+}
+
+.cap-thrown-shield {
+  position: fixed;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  z-index: 9996;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.7)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+  will-change: left, top, transform;
+}
+
+/* --- Avengers Tower at Bottom-Left (only visible in Doomsday themes) --- */
+.avengers-tower {
+  display: none;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .avengers-tower {
+  display: block;
+  position: fixed;
+  bottom: 0;
+  left: 16px;
+  z-index: 88;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
+  transition: opacity 0.25s ease;
+}
+
+body.chat-open .avengers-tower {
+  opacity: 0;
+}
+
+@media (max-width: 760px) {
+  :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .avengers-tower {
+    left: 6px;
+    transform: scale(0.75);
+    transform-origin: bottom left;
+  }
+}
+
+/* --- Avengers Tower Comms Bubble (dialogue stays at the tower, not on bots' heads) --- */
+.tower-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 4px;
+  min-width: 170px;
+  max-width: 240px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid #38bdf8;
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(6px) scale(0.95);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  pointer-events: none;
+}
+
+.tower-bubble.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.tower-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 24px;
+  border: 6px solid transparent;
+  border-top-color: #38bdf8;
+}
+
+/* --- Avengers Repair Crew Travel & Animations (60fps curved flow from Avengers Tower) --- */
+.avenger-bot {
+  position: fixed;
+  z-index: 9993;
+  pointer-events: none;
+  will-change: left, top, transform, opacity;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+
+.avenger-bot .fm-rotor {
+  opacity: 0.9;
+  top: -13px;
+  width: 44px;
+  height: 6px;
+}
+
+/* --- Stark-Latveria Classified Protocol Stamp --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-dossier-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  margin-bottom: 14px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(20, 83, 45, 0.88));
+  border: 1px solid rgba(74, 222, 128, 0.55);
+  border-left: 4px solid #dc2626;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 22px rgba(22, 163, 74, 0.32);
+  position: relative;
+  z-index: 3;
+}
+
+.doom-tag-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+  animation: xmas-twinkle 1.2s ease-in-out infinite;
+}
+
+.doom-tag-sep {
+  opacity: 0.4;
+}
+
+.doom-tag-sec {
+  color: #86efac;
+}
+
+/* --- BIAAC Letter Tiles in Doomsday --- */
+[data-theme="doomsday"] .biaac-tiles i {
+  background: rgba(18, 30, 23, 0.96);
+  border-color: rgba(74, 222, 128, 0.5);
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="doomsday-day"] .biaac-tiles i {
+  background: #ffffff;
+  border-color: rgba(21, 128, 61, 0.38);
+  box-shadow: 0 10px 24px -10px rgba(21, 128, 61, 0.22);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .biaac-tiles i.aa {
+  background: linear-gradient(135deg, #16a34a, #0f172a);
+  border-color: rgba(74, 222, 128, 0.65);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .biaac-tiles i.aa b {
+  -webkit-text-fill-color: #ffffff;
+}
+
+/* --- Cards, Icons, Meta & Buttons --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .card {
+  border-width: 1.5px;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .card:not(.reg-detail):not(.reg-list):not(.pg-rail):not(.ci-arrived):not(.ticket) {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-theme="doomsday"] .card {
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="doomsday"] .card:hover,
+[data-theme="doomsday"] .feature-card:hover {
+  border-color: rgba(74, 222, 128, 0.6);
+  box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.25), var(--shadow);
+}
+
+[data-theme="doomsday-day"] .card:hover,
+[data-theme="doomsday-day"] .feature-card:hover {
+  border-color: rgba(21, 128, 61, 0.48);
+  box-shadow: 0 0 0 1px rgba(21, 128, 61, 0.16), var(--shadow);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .card:not(.reg-detail):not(.reg-list):not(.pg-rail):not(.ci-arrived):not(.ticket)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, #16a34a, #eab308, #dc2626);
+}
+
+[data-theme="doomsday"] .feature-icon {
+  background: rgba(22, 163, 74, 0.2);
+  border: 1.5px solid rgba(74, 222, 128, 0.45);
+  box-shadow: 0 6px 16px -6px rgba(22, 163, 74, 0.5);
+}
+
+[data-theme="doomsday-day"] .feature-icon {
+  background: rgba(21, 128, 61, 0.1);
+  border: 1.5px solid rgba(21, 128, 61, 0.3);
+  box-shadow: 0 6px 14px -6px rgba(21, 128, 61, 0.2);
+}
+
+[data-theme="doomsday"] .feature-card h3 {
+  color: #86efac;
+}
+
+[data-theme="doomsday-day"] .feature-card h3 {
+  color: #14532d;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .count-box,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .hero-meta > div {
+  background: var(--card);
+  border-width: 1.5px;
+  box-shadow: var(--shadow-sm);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .btn.primary {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  border: 1px solid rgba(134, 239, 172, 0.5);
+  color: #ffffff;
+  box-shadow: 0 8px 24px -4px rgba(22, 163, 74, 0.5);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .btn.primary:hover {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: 0 12px 28px -4px rgba(22, 163, 74, 0.65);
+}
+
+[data-theme="doomsday"] .btn.ghost {
+  background: #14221a;
+  border: 1.5px solid rgba(74, 222, 128, 0.45);
+  color: #ffffff;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="doomsday"] .btn.ghost:hover {
+  background: #1b2e23;
+  border-color: #4ade80;
+}
+
+[data-theme="doomsday-day"] .btn.ghost {
+  background: #ffffff;
+  border: 1.5px solid rgba(21, 128, 61, 0.42);
+  color: #14532d;
+  box-shadow: 0 4px 14px -4px rgba(21, 128, 61, 0.16);
+}
+
+[data-theme="doomsday-day"] .btn.ghost:hover {
+  background: #f0fdf4;
+  border-color: #16a34a;
+}
+
+/* --- Doom Scrollbars --- */
+[data-theme="doomsday"]::-webkit-scrollbar,
+[data-theme="doomsday-day"]::-webkit-scrollbar {
+  width: 10px;
+}
+
+[data-theme="doomsday"]::-webkit-scrollbar-track {
+  background: #060a08;
+}
+
+[data-theme="doomsday-day"]::-webkit-scrollbar-track {
+  background: #e7ede9;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"])::-webkit-scrollbar-thumb {
+  background: repeating-linear-gradient(-45deg, #16a34a 0 5px, #1e293b 5px 10px);
+  border-radius: 8px;
+}
+
+/* --- Big Center-Screen Doom Invitation Popup --- */
+.doom-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(5, 10, 8, 0.64);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.doom-modal-backdrop.show {
+  opacity: 1;
+}
+
+.doom-modal {
+  width: min(410px, 100%);
+  background: var(--card);
+  color: var(--text);
+  border: 2px solid rgba(34, 197, 94, 0.5);
+  border-radius: 22px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
+  transform: scale(0.9) translateY(14px);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.doom-modal-backdrop.show .doom-modal {
+  transform: scale(1) translateY(0);
+}
+
+.doom-modal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #16a34a, #eab308, #dc2626);
+}
+
+.doom-modal-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 150px;
+  margin-bottom: 10px;
+}
+
+/* --- Doom Modal Mascot Entrance (menacing hover, not bouncy Santa) --- */
+@keyframes doomSummon {
+  0% { opacity: 0; transform: scale(0.4) rotate(0deg); filter: brightness(3) drop-shadow(0 0 24px #4ade80); }
+  40% { opacity: 1; transform: scale(2.6) rotate(-8deg); filter: brightness(1.4) drop-shadow(0 0 18px #4ade80); }
+  70% { transform: scale(2.25) rotate(5deg); filter: brightness(1) drop-shadow(0 0 10px rgba(74,222,128,0.6)); }
+  100% { opacity: 1; transform: scale(2.35) rotate(0deg); filter: brightness(1) drop-shadow(0 0 8px rgba(74,222,128,0.4)); }
+}
+
+@keyframes doomHover {
+  0%, 100% { transform: scale(2.35) rotate(0deg); filter: drop-shadow(0 0 8px rgba(74,222,128,0.4)); }
+  25% { transform: scale(2.38) rotate(-2deg); filter: drop-shadow(0 0 14px rgba(74,222,128,0.65)); }
+  50% { transform: scale(2.32) rotate(0deg); filter: drop-shadow(0 0 6px rgba(74,222,128,0.3)); }
+  75% { transform: scale(2.38) rotate(2deg); filter: drop-shadow(0 0 14px rgba(220,38,38,0.5)); }
+}
+
+.doom-modal-stage .ebot {
+  transform: scale(2.35);
+  transform-origin: center center;
+  animation:
+    doomSummon 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    doomHover 3.4s ease-in-out 1s infinite;
+}
+
+.doom-hl {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 7px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  box-shadow: 0 3px 10px -2px rgba(22, 163, 74, 0.45);
+}
+
+.doom-modal h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.doom-modal p {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.doom-modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-portal-bg {
+    width: 320px;
+    height: 320px;
+  }
+  :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-dossier-tag {
+    font-size: 9px;
+    padding: 5px 10px;
+    gap: 5px;
+  }
+  .doom-modal {
+    padding: 22px 18px 20px;
+  }
+  .doom-modal-stage {
+    height: 128px;
   }
 }

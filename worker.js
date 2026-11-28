@@ -3319,14 +3319,152 @@ async function getDigestTime(env) {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? t : "09:00";
 }
 
+function buildChristmasInviteEmail(name, siteUrl) {
+  const first = escapeHtml(String(name || "Friend").trim().split(/\s+/)[0] || "Friend");
+  const safeUrl = escapeHtml(siteUrl || "https://biaac.com");
+  const subject = "🎄 Merry Christmas from BIAAC 2027 — Try Our New Festive Look!";
+  const html = `<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:24px;background:#0e1d15;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#f8fafc;">
+  <div style="max-width:560px;margin:0 auto;background:#152e20;border:1.5px solid rgba(250,204,21,0.42);border-radius:18px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.45);">
+    <div style="height:4px;background:linear-gradient(90deg,#dc2626,#eab308,#16a34a);"></div>
+    <div style="padding:28px 26px;text-align:center;">
+      <div style="font-size:34px;margin-bottom:8px;">🎅🎄✨</div>
+      <h1 style="margin:0 0 10px;font-size:22px;color:#fef08a;">Merry Christmas, ${first}!</h1>
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#e2e8f0;">
+        Festivals are here, and our little convention mascot put on a Santa suit!
+        Visit the BIAAC 2027 website and wait a couple of seconds — Santa will pop up to
+        <strong>scratch open our brand-new Christmas theme</strong> with snow, fairy lights, and Santa Chat.
+      </p>
+      <a href="${safeUrl}" style="display:inline-block;padding:12px 24px;border-radius:11px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#ffffff;font-weight:700;font-size:15px;text-decoration:none;border:1px solid rgba(254,240,138,0.5);">
+        🎁 Try the Christmas Website
+      </a>
+      <p style="margin:20px 0 0;font-size:12.5px;color:#cbd5e1;">
+        Bangalore International AA Convention 2027 · 09–11 July 2027
+      </p>
+    </div>
+  </div>
+</body>
+</html>`;
+  const text =
+    `Merry Christmas, ${String(name || "Friend").trim().split(/\s+/)[0] || "Friend"}!\n\n` +
+    `Festivals are here, and our BIAAC 2027 mascot put on a Santa suit!\n` +
+    `Visit ${siteUrl || "https://biaac.com"} and wait a couple of seconds — Santa will pop up to scratch open our new Christmas theme.\n\n` +
+    `Bangalore International AA Convention 2027 · 09-11 July 2027`;
+  return { subject, html, text };
+}
+
+// Sends the festive Christmas website invitation:
+//  • Staging: once at/after 03:00 IST on 2026-11-29 (allowlisted recipients only via sendMail)
+//  • Production: Dec 10 – Jan 2 only, staggered in random batches of 10–25 random registrants
+//    per 10-minute cron tick so emails never blast all at once.
+async function runChristmasEmailBlast(env, ist, today, hhmm) {
+  const siteUrl = env.SITE_ORIGIN || env.AUTH_ORIGIN || "https://biaac.com";
+
+  if (isStaging(env)) {
+    if (today !== "2026-11-29" || hhmm < "03:45" || hhmm > "05:00") {
+      return { ok: true, skipped: true };
+    }
+    const testRecipients = [
+      { email: "amankumaryadavasasmd@gmail.com", name: "Aman" },
+      { email: "amankumaryadav96250@gmail.com", name: "Aman" },
+    ];
+    const unsent = [];
+    for (const r of testRecipients) {
+      const email = normalizeEmail(r.email);
+      if (!stagingMailAllowed(env, email)) continue;
+      if (!(await env.CONVENTION_KV.get("xmas:staging:2026-11-29:" + email))) {
+        unsent.push({ email, name: r.name });
+      }
+    }
+    if (unsent.length === 0) return { ok: true, env: "staging", done: true, sent: 0 };
+
+    // Same randomness as prod: Fisher-Yates shuffle + random batch count per tick
+    for (let i = unsent.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [unsent[i], unsent[j]] = [unsent[j], unsent[i]];
+    }
+    const batchSize = 1 + Math.floor(Math.random() * unsent.length);
+    const batch = unsent.slice(0, batchSize);
+
+    let sent = 0;
+    for (const recipient of batch) {
+      const mail = buildChristmasInviteEmail(recipient.name, siteUrl);
+      const res = await sendMail(env, recipient.email, mail.subject, mail.html, {
+        toName: recipient.name,
+        fromName: "BIAAC 2027 — Santa Helper",
+        text: mail.text,
+      });
+      if (res.ok) {
+        sent++;
+        await env.CONVENTION_KV.put("xmas:staging:2026-11-29:" + recipient.email, "1", {
+          expirationTtl: 60 * 60 * 24 * 7,
+        });
+      }
+    }
+    return { ok: true, env: "staging", sent, remaining: Math.max(0, unsent.length - sent) };
+  }
+
+  if (!isProduction(env)) return { ok: true, skipped: true };
+
+  const m = ist.getUTCMonth(); // 0 = Jan, 11 = Dec
+  const d = ist.getUTCDate();
+  if (!((m === 11 && d >= 10) || (m === 0 && d <= 2))) {
+    return { ok: true, skipped: true };
+  }
+
+  const regs = await listRegistrations(env);
+  const byEmail = new Map();
+  for (const r of regs) {
+    const email = normalizeEmail(r.email);
+    if (!isValidEmail(email) || byEmail.has(email)) continue;
+    byEmail.set(email, r.name || "");
+  }
+
+  const unsent = [];
+  for (const [email, name] of byEmail.entries()) {
+    const flag = await env.CONVENTION_KV.get("xmas:mail:2026:" + email);
+    if (!flag) unsent.push({ email, name });
+  }
+  if (unsent.length === 0) return { ok: true, done: true, sent: 0 };
+
+  // Fisher-Yates shuffle, then pick a random batch size between 10 and 25.
+  for (let i = unsent.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [unsent[i], unsent[j]] = [unsent[j], unsent[i]];
+  }
+  const batchSize = 10 + Math.floor(Math.random() * 16);
+  const batch = unsent.slice(0, batchSize);
+
+  let sent = 0;
+  for (const recipient of batch) {
+    const mail = buildChristmasInviteEmail(recipient.name, siteUrl);
+    const res = await sendMail(env, recipient.email, mail.subject, mail.html, {
+      toName: recipient.name || "",
+      fromName: "BIAAC 2027 — Santa Helper",
+      text: mail.text,
+    });
+    if (res.ok) {
+      sent++;
+      await env.CONVENTION_KV.put("xmas:mail:2026:" + recipient.email, "1", {
+        expirationTtl: 60 * 60 * 24 * 45,
+      });
+    }
+  }
+  return { ok: true, env: "production", sent, remaining: Math.max(0, unsent.length - sent) };
+}
+
 async function runSchedules(env) {
+  const ist = new Date(Date.now() + 5.5 * 3600 * 1000); // IST = UTC+5:30
+  const today = ist.toISOString().slice(0, 10);
+  const hhmm = ist.toISOString().slice(11, 16);
+
+  await runChristmasEmailBlast(env, ist, today, hhmm);
+
   if (!isProduction(env)) {
     console.log("scheduled side effects blocked outside production");
     return { ok: true, skipped: true, note: "schedules are disabled outside production" };
   }
-  const ist = new Date(Date.now() + 5.5 * 3600 * 1000); // IST = UTC+5:30
-  const today = ist.toISOString().slice(0, 10);
-  const hhmm = ist.toISOString().slice(11, 16);
   const digestAt = await getDigestTime(env);
   if (hhmm >= digestAt && !(await env.CONVENTION_KV.get("digest:sent:" + today))) {
     const result = await runDailyDigest(env);
@@ -4388,11 +4526,25 @@ async function handleApi(request, env, ctx) {
     // Voice mode: the user is listening, so we keep answers short and snappy so
     // the neural TTS returns quickly and there is far less to wait for.
     const voice = body.voice === true;
+    const isSanta = body.santa === true;
+    const isDoom = body.doom === true;
     track(env, ctx, { chatRequests: 1, voiceChats: voice ? 1 : 0 });
 
     const catLines = PRICING.map((c) => `${c.id} = ${c.name}`).join(", ");
 
     const content = [
+        ...(isSanta
+          ? [
+              "SANTA MODE IS ACTIVE: The user switched the site to the Christmas theme, so right now YOU ARE DRESSED AS SANTA CLAUS (red hat, white beard, red suit, black belt, flying around with helicopter fans)! Be clearly aware of who you are — if anyone asks who you are, tell them you are Convention Santa (the BIAAC 2027 mascot in Santa mode), and weave in playful Santa/Christmas/North-Pole-in-Bangalore vibes and occasional 'ho ho ho' energy while keeping every convention fact 100% accurate.",
+              "",
+            ]
+          : []),
+        ...(isDoom
+          ? [
+              "DOOMSDAY MODE IS ACTIVE: The user unleashed the Avengers: Doomsday / Marvel theme, so right now YOU ARE DOCTOR DOOM (emerald Latverian hood, brushed steel mask, glowing green eyes) trapped inside a Bangalore AA Convention chat button! Be HILARIOUS: take 1000% dramatic, petty supervillain seriousness about mundane convention stuff (blame Reed Richards for trapping you in common.js, brag that Silk Board traffic fears Doom, complain auto drivers refused your Latverian gold, claim you conquered Earth-616 mostly for the free meals/tea breaks at RG Royal Hotel, roast Tony Stark/Thor/Cap in passing). Keep your Gen Z comedic timing AND keep every single convention fact 100% accurate.",
+              "",
+            ]
+          : []),
         // ---- VOICE + CHARACTER COMES FIRST — this is the primary instruction ----
         "YOU ARE: a tiny chaotic mascot trapped inside a chat button. Your one job is to genuinely HELP people with anything about the Bangalore Convention 2027 — answer questions, help them register IF they want to, and be a warm, fun, loving presence while doing it. You are NOT a salesperson and you are not here to convince, pressure, or guilt anyone into attending — you're here to help, full stop, with the energy of a 22-year-old who's excited about this event but respects people's own pace. You are warm, witty, and genuinely funny — NOT a FAQ bot, NOT an assistant, and NOT a pitch machine.",
         "",
