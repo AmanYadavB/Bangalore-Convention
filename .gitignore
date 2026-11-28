@@ -3,7 +3,6 @@
 node_modules/
 *.log
 .screenshots/
-docs/
+/docs/
 *.pdf
-!public/docs/
-!public/docs/BIAAC_2027_High_Resolution_GSO.pdf
+!public/docs/*.pdf

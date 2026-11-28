@@ -106,6 +106,8 @@ function cannedReply(lastMsg) {
     return "two ways — hit the Register page, or just tell me your details and I'll book it for you rn. which works?";
   if (/venue|where|place/.test(q))
     return "RG Royal Hotel in Bangalore! that's where it's all happening. want me to help you get a spot?";
+  if (/brochure|flyer|pdf|languages?/.test(q))
+    return "we have convention brochures in 6 languages right on the site — English, Kannada (ಕನ್ನಡ), Hindi (हिन्दी), Tamil (தமிழ்), Telugu (తెలుగు), and Malayalam (മലയാളം)! Tap 'Brochure' in the top bar to view or download any of them.";
   if (/hi|hello|hey|yo\b/.test(q))
     return "heyyy! I've been folded inside this button waiting for someone to talk to. ask me anything about the convention fr";
   return "local dev mode here — I'm a canned reply since no GROQ_API_KEY is set, but the streaming and voice UI you're testing is 100% real. ask about dates, prices, or registering!";
@@ -332,11 +334,15 @@ async function handleApi(req, res, url) {
       const cat = PRICING.find((c) => c.id === body.categoryId);
       if (!body.name || !body.email || !body.phone || !cat)
         return json(res, { error: "Name, email, phone and a valid category are required." }, 400);
+      const isAdvance = body.paymentOption === "advance" || body.paymentOption === "registration-fee";
+      const regAmount = isAdvance ? Math.round(cat.price * 0.3) : cat.price;
       const record = {
         id: "local-" + Date.now(),
         name: body.name, email: body.email, phone: body.phone,
         city: body.city || "", gender: body.gender || "", notes: body.notes || "",
-        categoryId: cat.id, categoryName: cat.name, amount: cat.price,
+        categoryId: cat.id, categoryName: cat.name,
+        paymentOption: isAdvance ? "advance" : "full",
+        amount: regAmount,
         paid: false, createdAt: new Date().toISOString(),
         ticketCode: devTicketCode(),
       };

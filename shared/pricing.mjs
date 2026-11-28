@@ -48,6 +48,9 @@ export const PRICING = [
 
 export const findCategory = (id) => PRICING.find((c) => c.id === id);
 
+// Advance booking / registration fee is 30% of the package amount
+export const advancePrice = (price) => Math.round(Number(price || 0) * 0.3);
+
 // Short labels the chatbot uses when quoting prices, cheapest first.
 const SHORT_LABEL = {
   "full-event": "full event, no stay",
@@ -67,5 +70,5 @@ export function pricingPhrase() {
 
 // The full line injected into the chat system prompt.
 export function pricingPromptLine() {
-  return `Prices: ${pricingPhrase()}. Meals are included for all categories; No Stay excludes breakfast.`;
+  return `Prices: ${pricingPhrase()}. Meals are included for all categories; No Stay excludes breakfast. Attendees can pay in full or pay a 30% advance booking registration fee (30% booking deadline: 31 March 2027; full registration deadline: 30 April 2027; advance is non-refundable but transferable with Aadhaar card on arrival).`;
 }

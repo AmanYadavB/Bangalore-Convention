@@ -143,7 +143,7 @@
           `<div class="reg-drow"><span class="muted">City</span><span>${escapeHtml(r.city) || "—"}</span></div>` +
           `<div class="reg-drow"><span class="muted">Gender</span><span>${escapeHtml(r.gender) || "—"}</span></div>` +
           `<div class="reg-drow"><span class="muted">Category</span><span><b>${escapeHtml(r.categoryName)}</b></span></div>` +
-          `<div class="reg-drow"><span class="muted">Amount</span><span><b style="font-size:15px">${money(r.amount)}</b></span></div>` +
+          `<div class="reg-drow"><span class="muted">Amount</span><span><b style="font-size:15px">${money(r.amount)}</b> ${r.paymentOption === "advance" ? '<span class="pill" style="background:#fef3c7;color:#b45309;font-size:10px;padding:2px 8px;margin-left:6px">30% Advance</span>' : '<span class="pill" style="background:#e0e7ff;color:#4338ca;font-size:10px;padding:2px 8px;margin-left:6px">Full Payment</span>'}</span></div>` +
           `<div class="reg-drow"><span class="muted">Status</span><span><span class="pill ${
             r.paid ? "paid" : "pending"
           }">${r.paid ? "Paid" : "Pending"}</span></span></div>` +
@@ -197,7 +197,7 @@
             <span class="reg-avat">${escapeHtml((r.name || "?").charAt(0).toUpperCase())}</span>
             <span style="min-width:0">
               <span class="m-nm">${escapeHtml(r.name)}</span><br>
-              <span class="m-sub">${escapeHtml(r.categoryName)} · ${money(r.amount)}</span>
+              <span class="m-sub">${escapeHtml(r.categoryName)} · ${money(r.amount)}${r.paymentOption === "advance" ? " (30% Adv)" : ""}</span>
             </span>
             ${r.checkedInAt ? '<span class="m-chip pill in">\u2713 in</span>' : ""}
             <span class="m-chip pill ${r.paid ? "paid" : "pending"}">${r.paid ? "✓" : "…"}</span>

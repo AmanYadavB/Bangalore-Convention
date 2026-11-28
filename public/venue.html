@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7fc" />
+    <title>Venue &amp; 360° Tour · Bangalore Convention</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="nav"></div>
+
+    <div class="container venue-container">
+      <!-- ==================== 360° TOUR FIRST ==================== -->
+      <section class="card venue-tour-shell" aria-label="360 degree virtual tour">
+        <div class="venue-top-bar">
+          <div class="venue-title-wrap">
+            <span class="pay-kicker">9–11 JULY 2027 · 360° VIRTUAL TOUR</span>
+            <h1 class="venue-h1">RG Royal Hotel, Bangalore</h1>
+            <p class="venue-loc muted">19/1, Old 77, Near ISKCON Temple, Mahalakshmi Layout · 560086</p>
+          </div>
+        </div>
+
+        <div class="venue-tour-tabs" role="tablist" aria-label="Choose 360 tour">
+          <button
+            class="venue-tab active"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-tour="hotel"
+          >
+            <span class="venue-tab-ico" aria-hidden="true">🏨</span>
+            <span class="venue-tab-txt">
+              <strong>Hotel &amp; Rooms</strong>
+              <small>Rooms &amp; lobby</small>
+            </span>
+          </button>
+          <button
+            class="venue-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-tour="banquet"
+          >
+            <span class="venue-tab-ico" aria-hidden="true">🏛️</span>
+            <span class="venue-tab-txt">
+              <strong>Banquet &amp; Hall</strong>
+              <small>Convention halls</small>
+            </span>
+          </button>
+        </div>
+
+        <div class="venue-frame-wrap" id="tourFrameWrap">
+          <div class="venue-frame-tools">
+            <button class="venue-glass-btn" type="button" id="tourFullscreenBtn" title="Fullscreen" aria-label="Toggle fullscreen">
+              <span aria-hidden="true">⛶</span><span class="vgb-txt"> Fullscreen</span>
+            </button>
+            <a class="venue-glass-btn" id="tourExternalLink" href="https://app.lapentor.com/sphere/rgroyalhotel" target="_blank" rel="noopener" title="Open in new tab" aria-label="Open 360 tour in new tab">
+              <span aria-hidden="true">↗</span><span class="vgb-txt"> Open</span>
+            </a>
+          </div>
+          <div class="venue-frame-loader" id="tourLoader" aria-hidden="true">
+            <span class="bc-load-mark">360°</span>
+            <span>Loading 360° tour…</span>
+          </div>
+          <iframe
+            id="tourIframe"
+            title="RG Royal Hotel 360 degree virtual tour"
+            src="https://app.lapentor.com/sphere/rgroyalhotel"
+            allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
+            allowfullscreen
+            loading="eager"
+          ></iframe>
+        </div>
+
+        <div class="venue-bottom-bar">
+          <span class="venue-tour-hint muted" id="tourSub">
+            Drag to look around 360° · pinch or scroll to zoom · tap hotspots to move.
+          </span>
+          <div class="venue-address-actions">
+            <a class="btn primary btn-sm" href="register.html">Register Now →</a>
+            <a class="btn ghost btn-sm" href="https://share.google/JdGXdtflGIEztpihz" target="_blank" rel="noopener">Maps ↗</a>
+            <a class="btn ghost btn-sm" href="about.html#travel">Travel Guide</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">
+      Bangalore Convention · A not-for-profit fellowship gathering · All funds go
+      toward hosting the event.
+    </div>
+
+    <script src="js/common.js"></script>
+    <script>
+      mountNav("venue");
+
+      const TOURS = {
+        hotel: {
+          title: "Hotel & Rooms",
+          sub: "Drag to look around 360° · rooms, suites & lobby · tap hotspots to move.",
+          url: "https://app.lapentor.com/sphere/rgroyalhotel",
+          iframeTitle: "RG Royal Hotel & Rooms 360 degree virtual tour",
+        },
+        banquet: {
+          title: "Banquet Hall & Convention",
+          sub: "Drag to look around 360° · main convention halls & dining spaces.",
+          url: "https://app.lapentor.com/sphere/rgroyalbanquets",
+          iframeTitle: "RG Royal Banquet Hall & Convention 360 degree virtual tour",
+        },
+      };
+
+      const iframe = document.getElementById("tourIframe");
+      const loader = document.getElementById("tourLoader");
+      const frameWrap = document.getElementById("tourFrameWrap");
+      const sub = document.getElementById("tourSub");
+      const extLink = document.getElementById("tourExternalLink");
+      const fsBtn = document.getElementById("tourFullscreenBtn");
+
+      iframe.addEventListener("load", () => {
+        loader.classList.add("hidden");
+      });
+
+      function selectTour(key) {
+        const t = TOURS[key] || TOURS.hotel;
+        sub.textContent = t.sub;
+        extLink.href = t.url;
+
+        if (iframe.getAttribute("src") !== t.url) {
+          loader.classList.remove("hidden");
+          iframe.title = t.iframeTitle;
+          iframe.src = t.url;
+        }
+
+        document.querySelectorAll(".venue-tab").forEach((tab) => {
+          const on = tab.dataset.tour === key;
+          tab.classList.toggle("active", on);
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+        });
+      }
+
+      document.querySelectorAll(".venue-tab").forEach((tab) => {
+        tab.addEventListener("click", () => selectTour(tab.dataset.tour));
+      });
+
+      fsBtn.addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement) {
+            await document.exitFullscreen();
+          } else if (frameWrap.requestFullscreen) {
+            await frameWrap.requestFullscreen();
+          } else {
+            window.open(extLink.href, "_blank", "noopener");
+          }
+        } catch (err) {
+          window.open(extLink.href, "_blank", "noopener");
+        }
+      });
+    </script>
+  </body>
+</html>
