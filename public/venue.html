@@ -16,16 +16,9 @@
       <section class="card venue-tour-shell" aria-label="360 degree virtual tour">
         <div class="venue-top-bar">
           <div class="venue-title-wrap">
-            <span class="pay-kicker">RG ROYAL HOTEL · 360° VIRTUAL TOUR</span>
-            <h1 id="tourHeading" class="venue-h1">Hotel &amp; Rooms</h1>
-          </div>
-          <div class="venue-tour-tools">
-            <button class="btn ghost btn-sm" type="button" id="tourFullscreenBtn" title="View tour in fullscreen">
-              ⛶ Fullscreen
-            </button>
-            <a class="btn primary btn-sm" id="tourExternalLink" href="https://app.lapentor.com/sphere/rgroyalhotel" target="_blank" rel="noopener">
-              Open ↗
-            </a>
+            <span class="pay-kicker">9–11 JULY 2027 · 360° VIRTUAL TOUR</span>
+            <h1 class="venue-h1">RG Royal Hotel, Bangalore</h1>
+            <p class="venue-loc muted">19/1, Old 77, Near ISKCON Temple, Mahalakshmi Layout · 560086</p>
           </div>
         </div>
 
@@ -59,6 +52,14 @@
         </div>
 
         <div class="venue-frame-wrap" id="tourFrameWrap">
+          <div class="venue-frame-tools">
+            <button class="venue-glass-btn" type="button" id="tourFullscreenBtn" title="Fullscreen" aria-label="Toggle fullscreen">
+              <span aria-hidden="true">⛶</span><span class="vgb-txt"> Fullscreen</span>
+            </button>
+            <a class="venue-glass-btn" id="tourExternalLink" href="https://app.lapentor.com/sphere/rgroyalhotel" target="_blank" rel="noopener" title="Open in new tab" aria-label="Open 360 tour in new tab">
+              <span aria-hidden="true">↗</span><span class="vgb-txt"> Open</span>
+            </a>
+          </div>
           <div class="venue-frame-loader" id="tourLoader" aria-hidden="true">
             <span class="bc-load-mark">360°</span>
             <span>Loading 360° tour…</span>
@@ -77,19 +78,6 @@
           <span class="venue-tour-hint muted" id="tourSub">
             Drag to look around 360° · pinch or scroll to zoom · tap hotspots to move.
           </span>
-        </div>
-      </section>
-
-      <!-- ==================== COMPACT VENUE INFO ==================== -->
-      <section class="card venue-address-card">
-        <div class="venue-address-body">
-          <div>
-            <span class="pay-kicker">9–11 JULY 2027 · CONVENTION VENUE</span>
-            <h2 style="margin: 2px 0 4px; font-size: 18px">RG Royal Hotel, Bangalore</h2>
-            <p class="muted" style="margin: 0; font-size: 13px">
-              19/1, Old 77, Near ISKCON Temple, Mahalakshmi Layout, Bangalore 560086
-            </p>
-          </div>
           <div class="venue-address-actions">
             <a class="btn primary btn-sm" href="register.html">Register Now →</a>
             <a class="btn ghost btn-sm" href="https://share.google/JdGXdtflGIEztpihz" target="_blank" rel="noopener">Maps ↗</a>
@@ -126,7 +114,6 @@
       const iframe = document.getElementById("tourIframe");
       const loader = document.getElementById("tourLoader");
       const frameWrap = document.getElementById("tourFrameWrap");
-      const heading = document.getElementById("tourHeading");
       const sub = document.getElementById("tourSub");
       const extLink = document.getElementById("tourExternalLink");
       const fsBtn = document.getElementById("tourFullscreenBtn");
@@ -137,7 +124,6 @@
 
       function selectTour(key) {
         const t = TOURS[key] || TOURS.hotel;
-        heading.textContent = t.title;
         sub.textContent = t.sub;
         extLink.href = t.url;
 

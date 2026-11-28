@@ -6388,6 +6388,11 @@ html.data-wait:not(.veil-up) .biaac-name {
   line-height: 1.15;
   letter-spacing: -0.025em;
 }
+.venue-loc {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
 .venue-tour-tools {
   display: flex;
   align-items: center;
@@ -6465,6 +6470,38 @@ html.data-wait:not(.veil-up) .biaac-name {
   border: 1px solid var(--border);
   background: #0f172a;
 }
+.venue-frame-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.venue-glass-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.venue-glass-btn:hover {
+  background: rgba(15, 23, 42, 0.88);
+  transform: translateY(-1px);
+  color: #fff;
+}
 .venue-frame-wrap iframe {
   position: absolute;
   inset: 0;
@@ -6492,7 +6529,12 @@ html.data-wait:not(.veil-up) .biaac-name {
   pointer-events: none;
 }
 .venue-bottom-bar {
-  margin-top: 8px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 .venue-tour-hint {
   display: block;
@@ -6534,9 +6576,15 @@ html.data-wait:not(.veil-up) .biaac-name {
   .venue-h1 {
     font-size: 18px;
   }
-  .venue-tour-tools .btn {
-    padding: 6px 10px;
-    font-size: 12px;
+  .venue-loc {
+    font-size: 11.5px;
+  }
+  .venue-glass-btn {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  .venue-glass-btn .vgb-txt {
+    display: none;
   }
   .venue-tour-tabs {
     gap: 6px;
