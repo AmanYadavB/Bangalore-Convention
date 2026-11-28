@@ -11,43 +11,20 @@
   <body>
     <div id="nav"></div>
 
-    <div class="container">
-      <header class="phero">
-        <span class="eyebrow">9–11 JULY 2027 · RG ROYAL HOTEL, BANGALORE</span>
-        <h1>Explore the <span class="ink-grad">Venue</span></h1>
-        <p class="phero-sub">
-          Experience our interactive 360° virtual tour — walk through the convention
-          banquet halls, hotel rooms, and stay options before you book.
-        </p>
-        <svg class="phero-wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0,34 C180,58 320,6 520,24 C720,42 860,4 1040,20 C1120,27 1170,32 1200,34 L1200,60 L0,60 Z" fill="rgba(91,91,240,.10)" />
-          <path d="M0,44 C200,22 340,54 540,40 C740,26 900,52 1080,42 C1140,39 1175,37 1200,36 L1200,60 L0,60 Z" fill="rgba(124,58,237,.08)" />
-        </svg>
-      </header>
-
-      <div class="fact-strip">
-        <div class="fact"><span class="fact-l">VENUE</span><span class="fact-v">RG Royal Hotel</span></div>
-        <div class="fact"><span class="fact-l">AREA</span><span class="fact-v">Mahalakshmi Layout</span></div>
-        <div class="fact"><span class="fact-l">LANDMARK</span><span class="fact-v">Near ISKCON Temple</span></div>
-        <div class="fact"><span class="fact-l">VIRTUAL TOUR</span><span class="fact-v">360° Interactive</span></div>
-      </div>
-
-      <!-- ==================== 360° INTERACTIVE TOUR ==================== -->
+    <div class="container venue-container">
+      <!-- ==================== 360° TOUR FIRST ==================== -->
       <section class="card venue-tour-shell" aria-label="360 degree virtual tour">
-        <div class="venue-tour-head">
-          <div>
-            <span class="pay-kicker">EXPERIENCE OUR 360° TOUR</span>
-            <h2 id="tourHeading" style="margin: 2px 0 4px">Hotel &amp; Rooms</h2>
-            <p class="muted" id="tourSub" style="margin: 0; font-size: 13.5px">
-              Walk through guest rooms, suites, lobby, and stay accommodation spaces.
-            </p>
+        <div class="venue-top-bar">
+          <div class="venue-title-wrap">
+            <span class="pay-kicker">RG ROYAL HOTEL · 360° VIRTUAL TOUR</span>
+            <h1 id="tourHeading" class="venue-h1">Hotel &amp; Rooms</h1>
           </div>
           <div class="venue-tour-tools">
             <button class="btn ghost btn-sm" type="button" id="tourFullscreenBtn" title="View tour in fullscreen">
               ⛶ Fullscreen
             </button>
             <a class="btn primary btn-sm" id="tourExternalLink" href="https://app.lapentor.com/sphere/rgroyalhotel" target="_blank" rel="noopener">
-              Open 360° ↗
+              Open ↗
             </a>
           </div>
         </div>
@@ -63,7 +40,7 @@
             <span class="venue-tab-ico" aria-hidden="true">🏨</span>
             <span class="venue-tab-txt">
               <strong>Hotel &amp; Rooms</strong>
-              <small>Rooms, suites &amp; lobby</small>
+              <small>Rooms &amp; lobby</small>
             </span>
           </button>
           <button
@@ -75,8 +52,8 @@
           >
             <span class="venue-tab-ico" aria-hidden="true">🏛️</span>
             <span class="venue-tab-txt">
-              <strong>Banquet Hall &amp; Convention</strong>
-              <small>Main halls &amp; dining spaces</small>
+              <strong>Banquet &amp; Hall</strong>
+              <small>Convention halls</small>
             </span>
           </button>
         </div>
@@ -84,7 +61,7 @@
         <div class="venue-frame-wrap" id="tourFrameWrap">
           <div class="venue-frame-loader" id="tourLoader" aria-hidden="true">
             <span class="bc-load-mark">360°</span>
-            <span>Loading interactive tour…</span>
+            <span>Loading 360° tour…</span>
           </div>
           <iframe
             id="tourIframe"
@@ -96,60 +73,27 @@
           ></iframe>
         </div>
 
-        <p class="venue-tour-hint muted">
-          Tip: Drag to look around 360°, pinch or scroll to zoom, and click hotspots inside the tour to move between rooms and halls.
-        </p>
+        <div class="venue-bottom-bar">
+          <span class="venue-tour-hint muted" id="tourSub">
+            Drag to look around 360° · pinch or scroll to zoom · tap hotspots to move.
+          </span>
+        </div>
       </section>
 
-      <!-- ==================== TWO TOUR CARDS ==================== -->
-      <div class="venue-cards-grid">
-        <article class="card venue-spot-card active" data-tour-card="hotel">
-          <div class="venue-spot-top">
-            <span class="venue-spot-ico" aria-hidden="true">🏨</span>
-            <span class="venue-spot-badge">360° Tour 1</span>
-          </div>
-          <h3>Hotel &amp; Rooms</h3>
-          <p class="muted">
-            Preview the Single, Twin, and Triple Sharing rooms at RG Royal Hotel so you can pick the stay option that suits you best.
-          </p>
-          <div class="venue-spot-actions">
-            <button class="btn primary btn-sm" type="button" data-select-tour="hotel">View in 360°</button>
-            <a class="btn ghost btn-sm" href="https://app.lapentor.com/sphere/rgroyalhotel" target="_blank" rel="noopener">Open tab ↗</a>
-          </div>
-        </article>
-
-        <article class="card venue-spot-card" data-tour-card="banquet">
-          <div class="venue-spot-top">
-            <span class="venue-spot-ico" aria-hidden="true">🏛️</span>
-            <span class="venue-spot-badge">360° Tour 2</span>
-          </div>
-          <h3>Banquet Hall &amp; Convention</h3>
-          <p class="muted">
-            Explore the main convention hall, meeting rooms, and dining spaces where three days of fellowship, speakers, and workshops take place.
-          </p>
-          <div class="venue-spot-actions">
-            <button class="btn primary btn-sm" type="button" data-select-tour="banquet">View in 360°</button>
-            <a class="btn ghost btn-sm" href="https://app.lapentor.com/sphere/rgroyalbanquets" target="_blank" rel="noopener">Open tab ↗</a>
-          </div>
-        </article>
-      </div>
-
-      <!-- ==================== ADDRESS & QUICK ACTIONS ==================== -->
+      <!-- ==================== COMPACT VENUE INFO ==================== -->
       <section class="card venue-address-card">
         <div class="venue-address-body">
           <div>
-            <span class="pay-kicker">CONVENTION VENUE</span>
-            <h2 style="margin: 2px 0 6px">RG Royal Hotel, Bangalore</h2>
-            <p style="margin: 0">
-              19/1, Old 77, Near ISKCON Temple, Mahalakshmi Layout, Bangalore 560086.
-              Within the city and well connected to Kempegowda International Airport (BLR),
-              KSR Bengaluru City (SBC), and Yesvantpur Junction (YPR).
+            <span class="pay-kicker">9–11 JULY 2027 · CONVENTION VENUE</span>
+            <h2 style="margin: 2px 0 4px; font-size: 18px">RG Royal Hotel, Bangalore</h2>
+            <p class="muted" style="margin: 0; font-size: 13px">
+              19/1, Old 77, Near ISKCON Temple, Mahalakshmi Layout, Bangalore 560086
             </p>
           </div>
           <div class="venue-address-actions">
-            <a class="btn primary" href="register.html">Register Now →</a>
-            <a class="btn ghost" href="https://share.google/JdGXdtflGIEztpihz" target="_blank" rel="noopener">Google Maps ↗</a>
-            <a class="btn ghost" href="about.html#travel">Travel Guide</a>
+            <a class="btn primary btn-sm" href="register.html">Register Now →</a>
+            <a class="btn ghost btn-sm" href="https://share.google/JdGXdtflGIEztpihz" target="_blank" rel="noopener">Maps ↗</a>
+            <a class="btn ghost btn-sm" href="about.html#travel">Travel Guide</a>
           </div>
         </div>
       </section>
@@ -167,13 +111,13 @@
       const TOURS = {
         hotel: {
           title: "Hotel & Rooms",
-          sub: "Walk through guest rooms, suites, lobby, and stay accommodation spaces.",
+          sub: "Drag to look around 360° · rooms, suites & lobby · tap hotspots to move.",
           url: "https://app.lapentor.com/sphere/rgroyalhotel",
           iframeTitle: "RG Royal Hotel & Rooms 360 degree virtual tour",
         },
         banquet: {
           title: "Banquet Hall & Convention",
-          sub: "Explore the main convention halls, dining areas, and meeting spaces.",
+          sub: "Drag to look around 360° · main convention halls & dining spaces.",
           url: "https://app.lapentor.com/sphere/rgroyalbanquets",
           iframeTitle: "RG Royal Banquet Hall & Convention 360 degree virtual tour",
         },
@@ -191,7 +135,7 @@
         loader.classList.add("hidden");
       });
 
-      function selectTour(key, scrollToStage) {
+      function selectTour(key) {
         const t = TOURS[key] || TOURS.hotel;
         heading.textContent = t.title;
         sub.textContent = t.sub;
@@ -208,20 +152,10 @@
           tab.classList.toggle("active", on);
           tab.setAttribute("aria-selected", on ? "true" : "false");
         });
-        document.querySelectorAll("[data-tour-card]").forEach((card) => {
-          card.classList.toggle("active", card.dataset.tourCard === key);
-        });
-
-        if (scrollToStage) {
-          frameWrap.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
       }
 
       document.querySelectorAll(".venue-tab").forEach((tab) => {
-        tab.addEventListener("click", () => selectTour(tab.dataset.tour, false));
-      });
-      document.querySelectorAll("[data-select-tour]").forEach((btn) => {
-        btn.addEventListener("click", () => selectTour(btn.dataset.selectTour, true));
+        tab.addEventListener("click", () => selectTour(tab.dataset.tour));
       });
 
       fsBtn.addEventListener("click", async () => {
