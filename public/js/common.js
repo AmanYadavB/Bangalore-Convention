@@ -16,17 +16,40 @@ const THEME_COLORS = {
   midnight: "#0b0f1a",
   christmas: "#0e1d15",
   "christmas-day": "#fffaf3",
+  doomsday: "#080d0a",
+  "doomsday-day": "#f3f6f4",
 };
-const THEME_ORDER = ["daylight", "midnight", "christmas", "christmas-day"];
+const THEME_ORDER = ["daylight", "midnight", "christmas", "christmas-day", "doomsday", "doomsday-day"];
 const THEME_HINTS = {
   daylight: "\uD83C\uDF19",
   midnight: "\u2600\uFE0F",
   christmas: "\u2600\uFE0F",
   "christmas-day": "\uD83C\uDF19",
+  doomsday: "\u2600\uFE0F",
+  "doomsday-day": "\uD83C\uDF19",
 };
 
 function isChristmasTheme(name) {
   return name === "christmas" || name === "christmas-day";
+}
+
+function isDoomsdayTheme(name) {
+  return name === "doomsday" || name === "doomsday-day";
+}
+
+function isDoomsdaySeason() {
+  const host = window.location.hostname || "";
+  const isStagingOrLocal =
+    host === "bangalore-convention-staging.amankumaryadavasasmd.workers.dev" ||
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    window.location.protocol === "file:";
+  if (isStagingOrLocal) return true;
+  // Production window: Nov 20 through Dec 9 & Dec 18-31 (Avengers: Doomsday release window)
+  const now = new Date();
+  const m = now.getMonth();
+  const d = now.getDate();
+  return (m === 10 && d >= 20) || (m === 11 && d <= 9);
 }
 
 function isChristmasSeason() {
@@ -46,28 +69,8 @@ function isChristmasSeason() {
 
 function syncChristmasEffects(name) {
   if (!document.body) return;
-  let lights = document.getElementById("xmasLights");
   let canvas = document.getElementById("xmasSnow");
   if (isChristmasTheme(name)) {
-    if (!lights) {
-      lights = document.createElement("div");
-      lights.id = "xmasLights";
-      lights.className = "xmas-lights";
-      lights.setAttribute("aria-hidden", "true");
-      lights.innerHTML =
-        '<svg viewBox="0 0 1200 42" preserveAspectRatio="none">' +
-        '<path d="M0,6 Q75,24 150,8 T300,10 T450,8 T600,12 T750,8 T900,10 T1050,8 T1200,6" fill="none" stroke="#1a3a1a" stroke-width="2.5"/>' +
-        [
-          [45, 15, "#ef4444", "0s"], [120, 17, "#22c55e", ".3s"], [195, 14, "#eab308", ".6s"],
-          [270, 16, "#3b82f6", ".9s"], [345, 14, "#ef4444", ".2s"], [420, 16, "#22c55e", ".5s"],
-          [495, 15, "#eab308", ".8s"], [570, 17, "#f43f5e", "1.1s"], [645, 15, "#22c55e", ".4s"],
-          [720, 14, "#eab308", ".7s"], [795, 16, "#3b82f6", "1s"], [870, 15, "#ef4444", ".1s"],
-          [945, 17, "#22c55e", ".6s"], [1020, 14, "#eab308", ".9s"], [1095, 16, "#f43f5e", ".3s"],
-          [1165, 14, "#22c55e", ".7s"],
-        ].map(([cx, cy, c, d]) => `<circle class="xmas-bulb" cx="${cx}" cy="${cy}" r="5.5" fill="${c}" style="--glow:${c};animation-delay:${d}"/>`).join("") +
-        "</svg>";
-      document.body.prepend(lights);
-    }
     if (!canvas) {
       canvas = document.createElement("canvas");
       canvas.id = "xmasSnow";
@@ -154,8 +157,125 @@ function syncChristmasEffects(name) {
   }
 }
 
+function syncDoomsdayEffects(name) {
+  if (!document.body) return;
+  let lights = document.getElementById("doomLights");
+  let canvas = document.getElementById("doomEmbers");
+  if (isDoomsdayTheme(name)) {
+    if (!lights) {
+      lights = document.createElement("div");
+      lights.id = "doomLights";
+      lights.className = "doom-lights";
+      lights.setAttribute("aria-hidden", "true");
+      lights.innerHTML =
+        '<svg viewBox="0 0 1200 28" preserveAspectRatio="none">' +
+        '<path d="M0,6 L100,14 L200,6 L300,14 L400,6 L500,14 L600,6 L700,14 L800,6 L900,14 L1000,6 L1100,14 L1200,6" fill="none" stroke="rgba(74,222,128,0.42)" stroke-width="1.4"/>' +
+        [
+          [50, 10, "#4ade80", "0s"], [150, 10, "#ef4444", ".4s"], [250, 10, "#fde047", ".8s"],
+          [350, 10, "#4ade80", ".2s"], [450, 10, "#ef4444", ".6s"], [550, 10, "#fde047", "1s"],
+          [650, 10, "#4ade80", ".3s"], [750, 10, "#ef4444", ".7s"], [850, 10, "#fde047", "1.1s"],
+          [950, 10, "#4ade80", ".5s"], [1050, 10, "#ef4444", ".9s"], [1150, 10, "#fde047", ".1s"],
+        ].map(([cx, cy, c, d]) => `<circle class="doom-node" cx="${cx}" cy="${cy}" r="3.4" fill="${c}" style="--glow:${c};animation-delay:${d}"/>`).join("") +
+        "</svg>";
+      document.body.prepend(lights);
+    }
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      canvas.id = "doomEmbers";
+      canvas.className = "doom-embers";
+      canvas.setAttribute("aria-hidden", "true");
+      document.body.prepend(canvas);
+      const ctx = canvas.getContext("2d");
+      const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+      resize();
+      addEventListener("resize", resize);
+      const objects = ["\u26A1", "\uD83D\uDEE1\uFE0F", "\uD83D\uDFE2", "\uD83D\uDC8E", "\uD83D\uDD28"];
+      const sparks = Array.from({ length: 34 }, (_, i) => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: Math.random() * 1.4 + 0.9, vy: -(Math.random() * 0.48 + 0.25),
+        vx: Math.random() * 0.35 - 0.175, o: Math.random() * 0.25 + 0.22,
+        c: i % 3 === 0 ? "74,222,128" : i % 3 === 1 ? "239,68,68" : "250,204,21",
+        obj: i % 4 === 0 ? objects[i % objects.length] : null,
+      }));
+      const bigGlyphs = ["\u26A1", "\uD83D\uDEE1\uFE0F", "\uD83D\uDD28", "\uD83D\uDC8E"];
+      const pickOuterX = (side) => {
+        const w = canvas.width;
+        return side === 0 ? w * (0.04 + Math.random() * 0.11) : w * (0.85 + Math.random() * 0.11);
+      };
+      const bigObjects = bigGlyphs.map((glyph, idx) => ({
+        glyph,
+        side: idx % 2,
+        x: pickOuterX(idx % 2),
+        y: canvas.height + 140 + idx * 340,
+        size: 36 + (idx % 2) * 8,
+        vy: -(0.56 + (idx % 3) * 0.1),
+        o: 0.92,
+      }));
+      const tick = () => {
+        const active = document.documentElement.getAttribute("data-theme");
+        if (isDoomsdayTheme(active) && !document.hidden) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const b of bigObjects) {
+            if (b.y < canvas.height + 60) {
+              ctx.save();
+              ctx.globalAlpha = b.o;
+              ctx.font = `${b.size}px sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(b.glyph, b.x, b.y);
+              ctx.restore();
+            }
+            b.y += b.vy;
+            b.x += Math.sin(b.y * 0.006) * 0.24;
+            if (b.y < -80) {
+              b.y = canvas.height + 240 + Math.random() * 240;
+              b.side = Math.random() < 0.5 ? 0 : 1;
+              b.x = pickOuterX(b.side);
+            }
+          }
+          for (const s of sparks) {
+            if (s.obj) {
+              ctx.save();
+              ctx.globalAlpha = s.o;
+              ctx.font = `${Math.round(s.r * 3.6)}px sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(s.obj, s.x, s.y);
+              ctx.restore();
+            } else {
+              ctx.beginPath();
+              ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(${s.c},${s.o})`;
+              ctx.fill();
+            }
+            s.y += s.vy;
+            s.x += s.vx + Math.sin(s.y * 0.008) * 0.25;
+            if (s.y < -5) { s.y = canvas.height + 5; s.x = Math.random() * canvas.width; }
+            if (s.x > canvas.width) s.x = 0;
+            if (s.x < 0) s.x = canvas.width;
+          }
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+}
+
+function syncThemePills(name) {
+  const bar = document.getElementById("themePillBar");
+  if (!bar) return;
+  const family = isChristmasTheme(name) ? "christmas" : isDoomsdayTheme(name) ? "doomsday" : "normal";
+  bar.querySelectorAll(".theme-pill-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.family === family);
+  });
+}
+
 function applyTheme(name) {
   if (isChristmasTheme(name) && !isChristmasSeason()) {
+    name = "daylight";
+  }
+  if (isDoomsdayTheme(name) && !isDoomsdaySeason()) {
     name = "daylight";
   }
   activeTheme = name;
@@ -174,15 +294,25 @@ function applyTheme(name) {
   if (hint) hint.textContent = THEME_HINTS[name] || THEME_HINTS.daylight;
   const chatTitle = document.querySelector("#chatPanel .chat-head-main strong");
   if (chatTitle) {
-    chatTitle.textContent = isChristmasTheme(name) ? "Convention Santa \uD83C\uDF85" : "Convention Helper";
+    chatTitle.textContent = isChristmasTheme(name)
+      ? "Convention Santa \uD83C\uDF85"
+      : isDoomsdayTheme(name)
+      ? "Doctor Doom \u26A1"
+      : "Convention Helper";
   }
   syncChristmasEffects(name);
+  syncDoomsdayEffects(name);
+  syncThemePills(name);
 }
 
 function toggleTheme() {
+  sessionStorage.setItem("bc_xmas_prompt_seen", "1");
+  sessionStorage.setItem("bc_doom_prompt_seen", "1");
   const cur = currentTheme();
   if (isChristmasTheme(cur)) {
     applyTheme(cur === "christmas" ? "christmas-day" : "christmas");
+  } else if (isDoomsdayTheme(cur)) {
+    applyTheme(cur === "doomsday" ? "doomsday-day" : "doomsday");
   } else {
     applyTheme(cur === "daylight" ? "midnight" : "daylight");
   }
@@ -873,6 +1003,19 @@ function renderNav(active, opts) {
         <span class="theme-hint" aria-hidden="true"></span>
       </button>
       <a class="brand-name" href="index.html" aria-label="BIAAC — home"><b class="wordmark">B<i>·</i>I<i>·</i>A<i>·</i>A<i>·</i>C</b></a>
+    </span>
+    <span class="xmas-nav-lights" aria-hidden="true">
+      <svg viewBox="0 0 300 28" preserveAspectRatio="none">
+        <path d="M0,6 Q37.5,20 75,6 T150,6 T225,6 T300,6" fill="none" stroke="rgba(250,204,21,0.55)" stroke-width="1.5"/>
+        <circle class="xmas-bulb" cx="25" cy="12" r="3.4" fill="#ef4444" style="--glow:#ef4444"/>
+        <circle class="xmas-bulb" cx="62" cy="10" r="3.4" fill="#fde047" style="--glow:#fde047;animation-delay:.3s"/>
+        <circle class="xmas-bulb" cx="100" cy="11" r="3.4" fill="#4ade80" style="--glow:#4ade80;animation-delay:.6s"/>
+        <circle class="xmas-bulb" cx="138" cy="10" r="3.4" fill="#ef4444" style="--glow:#ef4444;animation-delay:.9s"/>
+        <circle class="xmas-bulb" cx="175" cy="12" r="3.4" fill="#fde047" style="--glow:#fde047;animation-delay:.2s"/>
+        <circle class="xmas-bulb" cx="212" cy="10" r="3.4" fill="#4ade80" style="--glow:#4ade80;animation-delay:.5s"/>
+        <circle class="xmas-bulb" cx="250" cy="11" r="3.4" fill="#ef4444" style="--glow:#ef4444;animation-delay:.8s"/>
+        <circle class="xmas-bulb" cx="282" cy="9" r="3.4" fill="#fde047" style="--glow:#fde047;animation-delay:1.1s"/>
+      </svg>
     </span>
     ${profile}${bare ? "" : `
     <button class="nav-toggle" id="navToggle" type="button" title="Menu" aria-label="Menu" aria-expanded="false">
@@ -1908,10 +2051,19 @@ function mountMascot() {
     "wheee!",
     "hello! \uD83D\uDE04",
   ];
+  const SAYS_SANTA = [
+    "ho ho ho! \uD83C\uDF85",
+    "merry Christmas! \uD83C\uDF84",
+    "like my Santa suit? \uD83C\uDF85",
+    "beep boop\u2026 ho ho! \uD83C\uDF84",
+    "tap Santa to chat! \uD83C\uDF81",
+    "Santa knows the schedule!",
+  ];
   function say(txt, ms) {
     if (!bubble || isChatOpen()) return;
     bubble.classList.remove("xmas-ask");
-    bubble.textContent = txt || SAYS[Math.floor(Math.random() * SAYS.length)];
+    const pool = isChristmasTheme(currentTheme()) ? SAYS_SANTA : SAYS;
+    bubble.textContent = txt || pool[Math.floor(Math.random() * pool.length)];
     bubble.classList.add("show");
     clearTimeout(bubble.__hideTimer);
     bubble.__hideTimer = later(() => bubble.classList.remove("show"), ms || 2400);
@@ -1952,7 +2104,16 @@ function mountMascot() {
   }
   function wave() {
     fab.classList.add("waving");
-    if (Math.random() < 0.45) say("hello there! \uD83D\uDC4B", 2200);
+    if (Math.random() < 0.45) {
+      say(
+        isDoomsdayTheme(currentTheme())
+          ? "kneel before DOOM! \uD83D\uDC4B\u26A1"
+          : isChristmasTheme(currentTheme())
+          ? "ho ho ho! \uD83C\uDF85"
+          : "hello there! \uD83D\uDC4B",
+        2200
+      );
+    }
     later(() => fab.classList.remove("waving"), 2600);
     return 2900;
   }
@@ -1979,11 +2140,15 @@ function mountMascot() {
     setForm("bot");
     showGhost(true); // leave a waving chat button behind so you can still tap
     fab.classList.add("flying");
-    if (Math.random() < 0.6) say("wheee! \uD83D\uDEF8", 1800);
+    if (Math.random() < 0.6) {
+      say(isDoomsdayTheme(currentTheme()) ? "DOOM ascends! \u26A1" : "wheee! \uD83D\uDEF8", 1800);
+    }
     later(() => {
       fab.classList.remove("flying");
       showGhost(false);
-      if (Math.random() < 0.6) say("I\u2019m back!", 1600);
+      if (Math.random() < 0.6) {
+        say(isDoomsdayTheme(currentTheme()) ? "DOOM has returned." : "I\u2019m back!", 1600);
+      }
     }, 13000);
     return 13700;
   }
@@ -2298,143 +2463,239 @@ function mountMascot() {
 
   startShow(5000 + Math.random() * 1000);
 
-  // After ~1.8s on a normal theme during Christmas season (or staging/local),
-  // Santa pops up big in the center of the screen and invites the user.
-  if (isChristmasSeason() && !isChristmasTheme(currentTheme())) {
+  const scratchRevealTheme = (targetTheme, mode) => {
+    const isDoom = mode === "doom";
+    const finishMsg = isDoom
+      ? "DOOM reigns supreme! \u26A1\uD83D\uDFE2"
+      : "merry Christmas! \uD83C\uDF85\uD83C\uDF84";
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      applyTheme(targetTheme);
+      fab.classList.remove("away");
+      say(finishMsg, 2600);
+      window.__mascotSayUntil = 0;
+      return;
+    }
+    const oldBg = THEME_COLORS[currentTheme()] || THEME_COLORS.daylight;
+    const overlay = document.createElement("div");
+    overlay.className = isDoom ? "doom-scratch-overlay" : "xmas-scratch-overlay";
+    const cvs = document.createElement("canvas");
+    cvs.width = innerWidth;
+    cvs.height = innerHeight;
+    overlay.appendChild(cvs);
+
+    const flyer = document.createElement("div");
+    flyer.className = isDoom ? "doom-scratch-bot is-doom" : "xmas-scratch-santa is-santa";
+    flyer.setAttribute("aria-hidden", "true");
+    flyer.innerHTML = '<span class="fm-rotor"></span>' + mascotHTML("dance");
+    overlay.appendChild(flyer);
+    document.body.appendChild(overlay);
+
+    const ctx = cvs.getContext("2d");
+    ctx.fillStyle = oldBg;
+    ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+    // Switch the page underneath while the old-theme layer covers it,
+    // then let the mascot scratch away the cover to reveal the new theme.
+    applyTheme(targetTheme);
+    fab.classList.add("away");
+    window.__mascotSayUntil = Date.now() + 5200;
+
+    const duration = 4200;
+    const start = performance.now();
+    const brushR = Math.max(cvs.width, cvs.height) * 0.14;
+    let prevX = null;
+    let prevY = null;
+
+    const eraseAt = (x, y) => {
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = brushR * 2;
+      ctx.beginPath();
+      if (prevX !== null) {
+        ctx.moveTo(prevX, prevY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      } else {
+        ctx.arc(x, y, brushR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      prevX = x;
+      prevY = y;
+    };
+
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const x = (0.5 + 0.48 * Math.sin(t * Math.PI * 5 - Math.PI / 2)) * cvs.width;
+      const y = (0.06 + 0.88 * t) * cvs.height;
+      const tilt = Math.cos(t * Math.PI * 5 - Math.PI / 2) * 14;
+      flyer.style.left = x + "px";
+      flyer.style.top = y + "px";
+      flyer.style.transform = `translate(-50%, -50%) scale(2.1) rotate(${tilt.toFixed(1)}deg)`;
+      eraseAt(x, y);
+
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        overlay.style.opacity = "0";
+        setTimeout(() => {
+          overlay.remove();
+          fab.classList.remove("away");
+          say(finishMsg, 2600);
+          window.__mascotSayUntil = Date.now() + 2600;
+        }, 380);
+      }
+    };
+    requestAnimationFrame(step);
+  };
+
+  // Compact floating theme switcher pill (Normal / Christmas / Doomsday)
+  if (!document.getElementById("themePillBar")) {
+    const bar = document.createElement("div");
+    bar.id = "themePillBar";
+    bar.className = "theme-pill-bar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "Theme switcher");
+    const items = [
+      { family: "normal", label: "\u2600\uFE0F Normal" },
+      ...(isChristmasSeason() ? [{ family: "christmas", label: "\uD83C\uDF84 Xmas" }] : []),
+      ...(isDoomsdaySeason() ? [{ family: "doomsday", label: "\u26A1 Doom" }] : []),
+    ];
+    if (items.length > 1) {
+      bar.innerHTML = items
+        .map((it) => `<button type="button" class="theme-pill-btn" data-family="${it.family}">${it.label}</button>`)
+        .join("");
+      document.body.appendChild(bar);
+      syncThemePills(currentTheme());
+      bar.addEventListener("click", (e) => {
+        const btn = e.target.closest(".theme-pill-btn");
+        if (!btn) return;
+        const fam = btn.dataset.family;
+        const isDark = currentTheme() === "midnight" || currentTheme() === "christmas" || currentTheme() === "doomsday";
+        sessionStorage.setItem("bc_xmas_prompt_seen", "1");
+        sessionStorage.setItem("bc_doom_prompt_seen", "1");
+        if (fam === "normal") {
+          applyTheme(isDark ? "midnight" : "daylight");
+        } else if (fam === "christmas" && !isChristmasTheme(currentTheme())) {
+          scratchRevealTheme(isDark ? "christmas" : "christmas-day", "santa");
+        } else if (fam === "doomsday" && !isDoomsdayTheme(currentTheme())) {
+          scratchRevealTheme(isDark ? "doomsday" : "doomsday-day", "doom");
+        }
+      });
+    }
+  }
+
+  const showThemeInvite = (opts, delay) => {
+    // delay defaults to 1800ms; onReject fires after user dismisses without accepting
     setTimeout(() => {
-      if (document.hidden || isChatOpen() || isChristmasTheme(currentTheme())) return;
-      if (document.querySelector(".xmas-santa-backdrop")) return;
+      if (document.hidden || isChatOpen() || isChristmasTheme(currentTheme()) || isDoomsdayTheme(currentTheme())) return;
+      if (sessionStorage.getItem(opts.seenKey)) return;
+      if (document.querySelector(".xmas-santa-backdrop, .doom-modal-backdrop")) return;
+      sessionStorage.setItem(opts.seenKey, "1");
       window.__mascotSayUntil = Date.now() + 60000;
       clearMoves();
       hideBubble();
       fab.classList.add("away");
 
       const backdrop = document.createElement("div");
-      backdrop.className = "xmas-santa-backdrop";
+      backdrop.className = opts.backdropCls;
       backdrop.setAttribute("role", "dialog");
       backdrop.setAttribute("aria-modal", "true");
-      backdrop.setAttribute("aria-label", "Christmas theme invitation");
+      backdrop.setAttribute("aria-label", opts.ariaLabel);
       backdrop.innerHTML =
-        '<div class="xmas-santa-modal">' +
-        '<div class="xmas-santa-stage is-santa">' + mascotHTML("dance") + "</div>" +
-        '<h3>festivals are here! \uD83C\uDF85</h3>' +
-        '<p>yo! I even put on my Santa suit for this \u2014 wanna <span class="xmas-hl">change theme</span> and try the Christmas look? \u2728</p>' +
-        '<div class="xmas-santa-actions">' +
-        '<button type="button" class="btn primary xmas-modal-yes">\uD83C\uDF84 Yes, change theme!</button>' +
-        '<button type="button" class="btn ghost xmas-modal-no">Nah, keep normal</button>' +
-        "</div>" +
-        "</div>";
+        `<div class="${opts.modalCls}">` +
+        `<div class="${opts.stageCls} ${opts.outfitCls}">${mascotHTML("dance")}</div>` +
+        `<h3>${opts.title}</h3>` +
+        `<p>${opts.body}</p>` +
+        `<div class="${opts.actionsCls}">` +
+        `<button type="button" class="btn primary ${opts.yesCls}">${opts.yesLabel}</button>` +
+        `<button type="button" class="btn ghost ${opts.noCls}">${opts.noLabel}</button>` +
+        `</div></div>`;
       document.body.appendChild(backdrop);
       requestAnimationFrame(() => backdrop.classList.add("show"));
 
-      const closeModal = (restoreFab) => {
+      const closeModal = (accepted) => {
         backdrop.classList.remove("show");
         setTimeout(() => backdrop.remove(), 260);
-        if (restoreFab) {
-          fab.classList.remove("away");
-          setForm("box");
-          window.__mascotSayUntil = 0;
+        fab.classList.remove("away");
+        setForm("box");
+        window.__mascotSayUntil = 0;
+        if (!accepted && typeof opts.onReject === "function") {
+          opts.onReject();
         }
       };
 
-      const santaScratchReveal = (targetTheme) => {
-        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          applyTheme(targetTheme);
-          fab.classList.remove("away");
-          say("merry Christmas! \uD83C\uDF85\uD83C\uDF84", 2600);
-          window.__mascotSayUntil = 0;
-          return;
-        }
-        const oldBg = THEME_COLORS[currentTheme()] || THEME_COLORS.daylight;
-        const overlay = document.createElement("div");
-        overlay.className = "xmas-scratch-overlay";
-        const cvs = document.createElement("canvas");
-        cvs.width = innerWidth;
-        cvs.height = innerHeight;
-        overlay.appendChild(cvs);
-
-        const santa = document.createElement("div");
-        santa.className = "xmas-scratch-santa is-santa";
-        santa.setAttribute("aria-hidden", "true");
-        santa.innerHTML = '<span class="fm-rotor"></span>' + mascotHTML("dance");
-        overlay.appendChild(santa);
-        document.body.appendChild(overlay);
-
-        const ctx = cvs.getContext("2d");
-        ctx.fillStyle = oldBg;
-        ctx.fillRect(0, 0, cvs.width, cvs.height);
-
-        // Switch the page underneath while the old-theme layer covers it,
-        // then let Santa slowly scratch away the cover to reveal Christmas.
-        applyTheme(targetTheme);
-        fab.classList.add("away");
-        window.__mascotSayUntil = Date.now() + 5200;
-
-        const duration = 4500;
-        const start = performance.now();
-        const brushR = Math.max(cvs.width, cvs.height) * 0.14;
-        let prevX = null;
-        let prevY = null;
-
-        const eraseAt = (x, y) => {
-          ctx.save();
-          ctx.globalCompositeOperation = "destination-out";
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-          ctx.lineWidth = brushR * 2;
-          ctx.beginPath();
-          if (prevX !== null) {
-            ctx.moveTo(prevX, prevY);
-            ctx.lineTo(x, y);
-            ctx.stroke();
-          } else {
-            ctx.arc(x, y, brushR, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-          prevX = x;
-          prevY = y;
-        };
-
-        const step = (now) => {
-          const t = Math.min(1, (now - start) / duration);
-          const x = (0.5 + 0.48 * Math.sin(t * Math.PI * 5 - Math.PI / 2)) * cvs.width;
-          const y = (0.06 + 0.88 * t) * cvs.height;
-          const tilt = Math.cos(t * Math.PI * 5 - Math.PI / 2) * 14;
-          santa.style.left = x + "px";
-          santa.style.top = y + "px";
-          santa.style.transform = `translate(-50%, -50%) scale(2.1) rotate(${tilt.toFixed(1)}deg)`;
-          eraseAt(x, y);
-
-          if (t < 1) {
-            requestAnimationFrame(step);
-          } else {
-            overlay.style.opacity = "0";
-            setTimeout(() => {
-              overlay.remove();
-              fab.classList.remove("away");
-              say("merry Christmas! \uD83C\uDF85\uD83C\uDF84", 2600);
-              window.__mascotSayUntil = Date.now() + 2600;
-            }, 380);
-          }
-        };
-        requestAnimationFrame(step);
-      };
-
-      backdrop.querySelector(".xmas-modal-yes").addEventListener("click", () => {
-        const targetTheme = currentTheme() === "daylight" ? "christmas-day" : "christmas";
-        closeModal(false);
-        santaScratchReveal(targetTheme);
+      backdrop.querySelector("." + opts.yesCls).addEventListener("click", () => {
+        const targetTheme = opts.pickTheme(currentTheme());
+        // Don't restore fab — scratchReveal takes over
+        backdrop.classList.remove("show");
+        setTimeout(() => backdrop.remove(), 260);
+        scratchRevealTheme(targetTheme, opts.mode);
       });
-
-      backdrop.querySelector(".xmas-modal-no").addEventListener("click", () => {
-        closeModal(true);
-      });
-
+      backdrop.querySelector("." + opts.noCls).addEventListener("click", () => closeModal(false));
       backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop) closeModal(true);
+        if (e.target === backdrop) closeModal(false);
       });
+    }, delay != null ? delay : 1800);
+  };
+
+  // ---- Sequential theme invite flow -----------------------------------------
+  // 1) Christmas popup first (if Christmas season & not yet seen).
+  // 2) If the user rejects it (or Christmas season is off), and Doomsday season
+  //    is active & not yet seen, show Doom popup after a 7s cooldown.
+  //
+  // showThemeInvite() now accepts an optional `onReject` callback so we can
+  // chain them without duplicating the timeout logic.
+
+  const doomOpts = {
+    seenKey: "bc_doom_prompt_seen",
+    backdropCls: "doom-modal-backdrop",
+    modalCls: "doom-modal",
+    stageCls: "doom-modal-stage",
+    outfitCls: "is-doom",
+    actionsCls: "doom-modal-actions",
+    yesCls: "doom-modal-yes",
+    noCls: "doom-modal-no",
+    ariaLabel: "Doomsday and Marvel theme invitation",
+    title: "Doomsday awaits! \u26A1",
+    body: 'FOOLISH MORTAL! Even I, Doctor Doom, have graced this convention \u2014 care to <span class="doom-hl">unleash the theme</span> and witness Doomsday? \uD83D\uDFE2',
+    yesLabel: "\u26A1 Yes, unleash Doom!",
+    noLabel: "Stay mortal",
+    mode: "doom",
+    pickTheme: (cur) => (cur === "daylight" ? "doomsday-day" : "doomsday"),
+  };
+
+  const maybeShowDoom = () => {
+    if (isDoomsdaySeason() && !isDoomsdayTheme(currentTheme()) && !isChristmasTheme(currentTheme()) && !sessionStorage.getItem("bc_doom_prompt_seen")) {
+      showThemeInvite(doomOpts, 7000);
+    }
+  };
+
+  if (isChristmasSeason() && !isChristmasTheme(currentTheme()) && !isDoomsdayTheme(currentTheme()) && !sessionStorage.getItem("bc_xmas_prompt_seen")) {
+    // Christmas goes first; if rejected, queue Doom 7s later.
+    showThemeInvite({
+      seenKey: "bc_xmas_prompt_seen",
+      backdropCls: "xmas-santa-backdrop",
+      modalCls: "xmas-santa-modal",
+      stageCls: "xmas-santa-stage",
+      outfitCls: "is-santa",
+      actionsCls: "xmas-santa-actions",
+      yesCls: "xmas-modal-yes",
+      noCls: "xmas-modal-no",
+      ariaLabel: "Christmas theme invitation",
+      title: "festivals are here! \uD83C\uDF85",
+      body: 'yo! I even put on my Santa suit for this \u2014 wanna <span class="xmas-hl">change theme</span> and try the Christmas look? \u2728',
+      yesLabel: "\uD83C\uDF84 Yes, change theme!",
+      noLabel: "Nah, keep normal",
+      mode: "santa",
+      pickTheme: (cur) => (cur === "daylight" ? "christmas-day" : "christmas"),
+      onReject: maybeShowDoom,
     }, 1800);
+  } else {
+    // No Christmas popup — go straight to Doom if applicable.
+    maybeShowDoom();
   }
 
   // When the chat opens, calm down and stay a plain chat button.
@@ -3865,6 +4126,7 @@ function mountChat() {
           voice,
           stream: true,
           santa: isChristmasTheme(currentTheme()),
+          doom: isDoomsdayTheme(currentTheme()),
         }),
       });
       if (!res.ok || !res.body) throw new Error("stream " + res.status);

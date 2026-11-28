@@ -6622,7 +6622,7 @@ html.data-wait:not(.veil-up) .biaac-name {
    CHRISTMAS THEMES (Night: refined Deep Forest; Day: Daylight Bright)
    Default daylight & midnight themes remain completely untouched.
    ========================================================================== */
-.xmas-lights,
+.xmas-nav-lights,
 .xmas-snow,
 .xmas-hero-tree,
 .xmas-merry-hang,
@@ -6708,20 +6708,21 @@ html.data-wait:not(.veil-up) .biaac-name {
   z-index: 3;
 }
 
-:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-lights {
-  display: block;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 42px;
-  z-index: 120;
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-nav-lights {
+  display: flex;
+  align-items: center;
+  flex: 1 1 60px;
+  min-width: 48px;
+  max-width: 280px;
+  height: 28px;
+  margin: 0 auto;
   pointer-events: none;
+  overflow: hidden;
 }
 
-:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-lights svg {
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-nav-lights svg {
   width: 100%;
-  height: 42px;
+  height: 28px;
 }
 
 @keyframes xmas-twinkle {
@@ -7351,4 +7352,732 @@ html.data-wait:not(.veil-up) .biaac-name {
 :is([data-theme="christmas"], [data-theme="christmas-day"])::-webkit-scrollbar-thumb {
   background: repeating-linear-gradient(-45deg, #dc2626 0 5px, #fff 5px 10px);
   border-radius: 8px;
+}
+
+/* ==========================================================================
+   DOOMSDAY & MARVEL THEMES (Night: Latverian Citadel; Day: Stark-Latveria)
+   ========================================================================== */
+.doom-lights,
+.doom-embers,
+.doom-hero-emblem,
+.doom-banner-hang,
+.doom-relics,
+.doom-ground-decor {
+  display: none;
+}
+
+/* --- Doomsday Night (Latverian Citadel / Arcane Emerald & Steel) --- */
+[data-theme="doomsday"] {
+  --bg: #080d0a;
+  --bg-2: #0f1812;
+  --card: #121e17;
+  --card-2: #18291f;
+  --border: rgba(74, 222, 128, 0.38);
+  --border-soft: rgba(220, 38, 38, 0.28);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #22c55e;
+  --accent-2: #dc2626;
+  --accent-3: #eab308;
+  --accent-ink: #15803d;
+  --green: #4ade80;
+  --amber: #facc15;
+  --red: #f87171;
+  --danger: var(--red);
+  --shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 18px 40px -12px rgba(0, 0, 0, 0.7);
+  --shadow-sm: 0 3px 8px rgba(0, 0, 0, 0.35), 0 10px 24px -8px rgba(0, 0, 0, 0.55);
+  --ring: 0 0 0 3px rgba(74, 222, 128, 0.36);
+  --bg-glow:
+    radial-gradient(ellipse at 50% 0%, rgba(34, 197, 94, 0.16), transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(220, 38, 38, 0.1), transparent 45%),
+    #080d0a;
+  --nav-bg: rgba(8, 13, 10, 0.94);
+}
+
+/* --- Doomsday Day (Stark-Latveria Daylight / Titanium & Emerald) --- */
+[data-theme="doomsday-day"] {
+  --bg: #f3f6f4;
+  --bg-2: #e7ede9;
+  --card: #ffffff;
+  --card-2: #f4f8f5;
+  --border: rgba(21, 128, 61, 0.28);
+  --border-soft: rgba(185, 28, 28, 0.22);
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #15803d;
+  --accent-2: #dc2626;
+  --accent-3: #b45309;
+  --accent-ink: #166534;
+  --green: #15803d;
+  --amber: #b45309;
+  --red: #dc2626;
+  --danger: var(--red);
+  --shadow: 0 6px 16px rgba(15, 23, 42, 0.08), 0 18px 38px -12px rgba(21, 128, 61, 0.16);
+  --shadow-sm: 0 3px 8px rgba(15, 23, 42, 0.06), 0 8px 20px -8px rgba(21, 128, 61, 0.1);
+  --ring: 0 0 0 3px rgba(21, 128, 61, 0.24);
+  --bg-glow:
+    radial-gradient(ellipse at 18% 0%, rgba(21, 128, 61, 0.09), transparent 50%),
+    radial-gradient(ellipse at 82% 8%, rgba(220, 38, 38, 0.07), transparent 50%),
+    #f3f6f4;
+  --nav-bg: rgba(243, 246, 244, 0.96);
+}
+
+/* --- Shared Doomsday Effects & Layout --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-embers {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .hero > h1,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .hero > .countdown,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .hero > .hero-meta,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .hero > .hero-cta,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .container,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .card,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .btn {
+  position: relative;
+  z-index: 3;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-lights {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-lights svg {
+  width: 100%;
+  height: 28px;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-node {
+  animation: xmas-twinkle 1.5s ease-in-out infinite;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-hero-emblem {
+  display: block;
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 0;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+[data-theme="doomsday-day"] .doom-hero-emblem {
+  opacity: 0.11;
+}
+
+/* --- Doctor Doom Mascot Outfit (active in Doomsday themes OR when .is-doom is set) --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-antenna,
+.is-doom .eb-antenna {
+  background: #166534;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-antenna::after,
+.is-doom .eb-antenna::after {
+  top: -10px;
+  width: 8px;
+  height: 8px;
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.95);
+  animation: none;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-head,
+.is-doom .eb-head {
+  overflow: visible;
+  background: linear-gradient(180deg, #94a3b8 0%, #64748b 65%, #475569 100%);
+  border: 1.5px solid #334155;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Latverian emerald hood/cowl */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-head::before,
+.is-doom .eb-head::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: -3px;
+  right: -3px;
+  height: 17px;
+  background: linear-gradient(180deg, #16a34a 0%, #14532d 100%);
+  border-radius: 16px 16px 6px 6px;
+  border: 1.5px solid #052e16;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* Steel brow plate / mask rim */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-head::after,
+.is-doom .eb-head::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 1px;
+  right: 1px;
+  height: 4px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #475569, #cbd5e1, #475569);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* Glowing green Doom eyes */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-eye,
+.is-doom .eb-eye {
+  background: #4ade80;
+  box-shadow: 0 0 6px #4ade80, 0 0 2px #ffffff;
+}
+
+/* Iron mask vent mouth */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-mouth,
+.is-doom .eb-mouth {
+  background: repeating-linear-gradient(90deg, #1e293b 0 2px, #94a3b8 2px 3.5px);
+  bottom: 5px;
+  border-radius: 2px;
+}
+
+/* Armored steel torso + Latverian green tunic + gold clasps */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-body,
+.is-doom .eb-body {
+  background: linear-gradient(180deg, #15803d 0 28%, #64748b 28% 72%, #14532d 72% 100%);
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.25), 0 4px 10px -4px rgba(22, 163, 74, 0.55);
+}
+
+/* Emerald cloak collar */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-body::before,
+.is-doom .eb-body::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 2px;
+  right: 2px;
+  height: 7px;
+  border-radius: 0 0 10px 10px;
+  background: #16a34a;
+  border-bottom: 1.5px solid #052e16;
+}
+
+/* Glowing green & gold Doom chest clasp */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-body::after,
+.is-doom .eb-body::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  border: 1.5px solid #fde047;
+  box-shadow: 0 0 7px rgba(74, 222, 128, 0.85);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-arm,
+.is-doom .eb-arm {
+  background: linear-gradient(180deg, #64748b, #334155);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .eb-legs i,
+.is-doom .eb-legs i {
+  background: #1e293b;
+}
+
+/* --- Doom Arcane Rotor (Fans) --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .fm-rotor,
+.doom-scratch-bot .fm-rotor {
+  top: -15px;
+  width: 54px;
+  height: 7px;
+}
+
+.doom-scratch-bot .fm-rotor {
+  opacity: 1;
+}
+
+[data-theme="doomsday"] .fm-rotor::before,
+.doom-scratch-bot .fm-rotor::before {
+  background: radial-gradient(closest-side, rgba(74, 222, 128, 0.96), rgba(250, 204, 21, 0.4) 62%, transparent 80%);
+}
+
+[data-theme="doomsday"] .fm-rotor::after,
+.doom-scratch-bot .fm-rotor::after {
+  background: #4ade80;
+}
+
+[data-theme="doomsday-day"] .fm-rotor::before {
+  background: radial-gradient(closest-side, rgba(21, 128, 61, 0.92), rgba(220, 38, 38, 0.4) 62%, transparent 80%);
+}
+
+[data-theme="doomsday-day"] .fm-rotor::after {
+  background: #15803d;
+}
+
+/* --- Doom Screen-Scratch Theme Transition --- */
+.doom-scratch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.doom-scratch-overlay canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.doom-scratch-bot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%) scale(2.1);
+  z-index: 9999;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+}
+
+/* --- Ground Decor on Hero Wave Floor --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-ground-decor {
+  display: block;
+  position: absolute;
+  bottom: 16px;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.32));
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-ground-left {
+  left: max(18px, 4%);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-ground-right {
+  right: max(18px, 4%);
+}
+
+/* --- Hanging Doomsday & Marvel Banner --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-banner-hang {
+  display: inline-flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  position: relative;
+  z-index: 3;
+  margin-bottom: 14px;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-banner-part {
+  position: relative;
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #15803d, #0f172a);
+  border: 1px solid rgba(74, 222, 128, 0.55);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 18px rgba(22, 163, 74, 0.4);
+  transform-origin: top center;
+  opacity: 0;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-banner-part.p2 {
+  background: linear-gradient(135deg, #dc2626, #7f1d1d);
+  border-color: rgba(250, 204, 21, 0.55);
+  box-shadow: 0 4px 18px rgba(220, 38, 38, 0.38);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-banner-part::before {
+  content: "";
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  width: 1.5px;
+  height: 24px;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, transparent, rgba(74, 222, 128, 0.85));
+  pointer-events: none;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-banner-part.p1 {
+  animation:
+    xmasHangIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards,
+    xmas-sway 3.6s ease-in-out 2.1s infinite;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-banner-part.p2 {
+  animation:
+    xmasHangIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.75s forwards,
+    xmas-sway 3.6s ease-in-out 2.65s infinite;
+}
+
+/* --- BIAAC Letter Tiles in Doomsday --- */
+[data-theme="doomsday"] .biaac-tiles i {
+  background: rgba(18, 30, 23, 0.96);
+  border-color: rgba(74, 222, 128, 0.5);
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="doomsday-day"] .biaac-tiles i {
+  background: #ffffff;
+  border-color: rgba(21, 128, 61, 0.38);
+  box-shadow: 0 10px 24px -10px rgba(21, 128, 61, 0.22);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .biaac-tiles i.aa {
+  background: linear-gradient(135deg, #16a34a, #0f172a);
+  border-color: rgba(74, 222, 128, 0.65);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .biaac-tiles i.aa b {
+  -webkit-text-fill-color: #ffffff;
+}
+
+/* --- Swaying Marvel & Doom Relics --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-relics {
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+  margin-top: -12px;
+  margin-bottom: 6px;
+  position: relative;
+  z-index: 2;
+  opacity: 0.85;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-relic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: xmas-sway 3.4s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-string {
+  width: 1.5px;
+  height: 16px;
+  background: linear-gradient(to bottom, rgba(74, 222, 128, 0.65), rgba(74, 222, 128, 0.18));
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-emblem {
+  font-size: 20px;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
+}
+
+/* --- Cards, Icons, Meta & Buttons --- */
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .card {
+  position: relative;
+  overflow: hidden;
+  border-width: 1.5px;
+}
+
+[data-theme="doomsday"] .card {
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="doomsday"] .card:hover,
+[data-theme="doomsday"] .feature-card:hover {
+  border-color: rgba(74, 222, 128, 0.6);
+  box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.25), var(--shadow);
+}
+
+[data-theme="doomsday-day"] .card:hover,
+[data-theme="doomsday-day"] .feature-card:hover {
+  border-color: rgba(21, 128, 61, 0.48);
+  box-shadow: 0 0 0 1px rgba(21, 128, 61, 0.16), var(--shadow);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, #16a34a, #eab308, #dc2626);
+}
+
+[data-theme="doomsday"] .feature-icon {
+  background: rgba(22, 163, 74, 0.2);
+  border: 1.5px solid rgba(74, 222, 128, 0.45);
+  box-shadow: 0 6px 16px -6px rgba(22, 163, 74, 0.5);
+}
+
+[data-theme="doomsday-day"] .feature-icon {
+  background: rgba(21, 128, 61, 0.1);
+  border: 1.5px solid rgba(21, 128, 61, 0.3);
+  box-shadow: 0 6px 14px -6px rgba(21, 128, 61, 0.2);
+}
+
+[data-theme="doomsday"] .feature-card h3 {
+  color: #86efac;
+}
+
+[data-theme="doomsday-day"] .feature-card h3 {
+  color: #14532d;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .count-box,
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .hero-meta > div {
+  background: var(--card);
+  border-width: 1.5px;
+  box-shadow: var(--shadow-sm);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .btn.primary {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  border: 1px solid rgba(134, 239, 172, 0.5);
+  color: #ffffff;
+  box-shadow: 0 8px 24px -4px rgba(22, 163, 74, 0.5);
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"]) .btn.primary:hover {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: 0 12px 28px -4px rgba(22, 163, 74, 0.65);
+}
+
+[data-theme="doomsday"] .btn.ghost {
+  background: #14221a;
+  border: 1.5px solid rgba(74, 222, 128, 0.45);
+  color: #ffffff;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="doomsday"] .btn.ghost:hover {
+  background: #1b2e23;
+  border-color: #4ade80;
+}
+
+[data-theme="doomsday-day"] .btn.ghost {
+  background: #ffffff;
+  border: 1.5px solid rgba(21, 128, 61, 0.42);
+  color: #14532d;
+  box-shadow: 0 4px 14px -4px rgba(21, 128, 61, 0.16);
+}
+
+[data-theme="doomsday-day"] .btn.ghost:hover {
+  background: #f0fdf4;
+  border-color: #16a34a;
+}
+
+/* --- Doom Scrollbars --- */
+[data-theme="doomsday"]::-webkit-scrollbar,
+[data-theme="doomsday-day"]::-webkit-scrollbar {
+  width: 10px;
+}
+
+[data-theme="doomsday"]::-webkit-scrollbar-track {
+  background: #060a08;
+}
+
+[data-theme="doomsday-day"]::-webkit-scrollbar-track {
+  background: #e7ede9;
+}
+
+:is([data-theme="doomsday"], [data-theme="doomsday-day"])::-webkit-scrollbar-thumb {
+  background: repeating-linear-gradient(-45deg, #16a34a 0 5px, #1e293b 5px 10px);
+  border-radius: 8px;
+}
+
+/* --- Big Center-Screen Doom Invitation Popup --- */
+.doom-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(5, 10, 8, 0.64);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.doom-modal-backdrop.show {
+  opacity: 1;
+}
+
+.doom-modal {
+  width: min(410px, 100%);
+  background: var(--card);
+  color: var(--text);
+  border: 2px solid rgba(34, 197, 94, 0.5);
+  border-radius: 22px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
+  transform: scale(0.9) translateY(14px);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.doom-modal-backdrop.show .doom-modal {
+  transform: scale(1) translateY(0);
+}
+
+.doom-modal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #16a34a, #eab308, #dc2626);
+}
+
+.doom-modal-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 150px;
+  margin-bottom: 10px;
+}
+
+.doom-modal-stage .ebot {
+  transform: scale(2.35);
+  transform-origin: center center;
+  animation:
+    santaEntrance 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    santaFloat 2.6s ease-in-out 0.8s infinite;
+}
+
+.doom-hl {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 7px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  box-shadow: 0 3px 10px -2px rgba(22, 163, 74, 0.45);
+}
+
+.doom-modal h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.doom-modal p {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.doom-modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* --- Compact Floating Theme Switcher Pill (Normal / Christmas / Doomsday) --- */
+.theme-pill-bar {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(10px);
+}
+
+.theme-pill-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  white-space: nowrap;
+}
+
+.theme-pill-btn:hover {
+  color: var(--text);
+}
+
+.theme-pill-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+body.chat-open .theme-pill-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-ground-decor {
+    bottom: 2px;
+    transform: scale(0.58);
+  }
+  :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-ground-left {
+    left: -18px;
+    transform-origin: bottom left;
+  }
+  :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-ground-right {
+    right: -18px;
+    transform-origin: bottom right;
+  }
+  :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-hero-emblem svg {
+    width: 300px;
+    height: auto;
+  }
+  :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-banner-hang {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-banner-part {
+    font-size: 10.5px;
+    padding: 5px 12px;
+  }
+  :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-relics {
+    margin-top: -8px;
+  }
+  :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-string {
+    height: 11px;
+  }
+  :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-emblem {
+    font-size: 16px;
+  }
+  .doom-modal {
+    padding: 22px 18px 20px;
+  }
+  .doom-modal-stage {
+    height: 128px;
+  }
+  .theme-pill-bar {
+    bottom: 12px;
+    left: 12px;
+  }
+  .theme-pill-btn {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
 }

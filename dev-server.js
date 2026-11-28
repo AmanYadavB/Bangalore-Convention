@@ -131,9 +131,14 @@ function streamCanned(res, reply) {
 }
 
 // ---- Groq streaming (when a key is available) ------------------------------
-async function streamGroq(res, messages, voice) {
+async function streamGroq(res, messages, voice, santa) {
   const system = [
     "You are a tiny chaotic warm Gen-Z mascot for the Bangalore Convention 2027 (an AA convention, 9-11 July 2027, Bangalore).",
+    ...(santa
+      ? [
+          "SANTA MODE IS ACTIVE: Right now you are dressed as Santa Claus (red hat, white beard, red suit, black belt, flying with helicopter fans) because the user is in the Christmas theme! You know you are Santa right now — if anyone asks who you are, tell them you're Convention Santa, and weave in playful ho-ho-ho / Christmas energy while keeping all convention facts 100% accurate.",
+        ]
+      : []),
     pricingPromptLine(),
     factsPromptBlock(),
     groundingRuleBlock(),
@@ -210,11 +215,13 @@ async function handleApi(req, res, url) {
       .slice(-10)
       .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
     const lastUser = [...cleaned].reverse().find((m) => m.role === "user");
-    const reply = cannedReply(lastUser && lastUser.content);
+    const reply = body.santa === true && /who|santa|christmas|name|you/i.test((lastUser && lastUser.content) || "")
+      ? "ho ho ho! I'm Convention Santa — your BIAAC 2027 mascot in a full Santa suit with spinning helicopter fans! ask me about dates, prices, or registering! 🎅🎄"
+      : cannedReply(lastUser && lastUser.content);
     if (body.stream === true) {
       if (key("GROQ_API_KEY")) {
         try {
-          return await streamGroq(res, cleaned, body.voice === true);
+          return await streamGroq(res, cleaned, body.voice === true, body.santa === true);
         } catch (e) {
           console.log("[dev] groq failed, using canned reply:", e.message);
         }
