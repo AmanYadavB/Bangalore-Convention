@@ -523,24 +523,24 @@
                 ? escapeHtml(r.name) + ", your payment is confirmed and your spot is officially reserved. The mascot is doing laps around the inside of its button."
                 : "Thanks, " + escapeHtml(r.name) + ". Your registration is saved. The team will confirm your place once the Trust verifies your bank transfer."}
             </p>
-            <div style="text-align:left;border:1px solid var(--border);border-radius:12px;padding:16px">
-              <div class="bar-row" style="grid-template-columns:1fr auto;margin-bottom:8px">
-                <span class="muted">Booking reference</span><b>${ref}</b>
+            <div class="confirm-summary">
+              <div class="confirm-row">
+                <span class="confirm-lbl">Booking reference</span><b class="confirm-val">${ref}</b>
               </div>
-              <div class="bar-row" style="grid-template-columns:1fr auto;margin-bottom:8px">
-                <span class="muted">Category</span><b>${escapeHtml(r.categoryName)}</b>
+              <div class="confirm-row">
+                <span class="confirm-lbl">Category</span><b class="confirm-val">${escapeHtml(r.categoryName)}</b>
               </div>
-              <div class="bar-row" style="grid-template-columns:1fr auto;margin-bottom:8px">
-                <span class="muted">Payment option</span><b>${r.paymentOption === "advance" ? "Registration Fee (30% Advance)" : "Pay in Full"}</b>
+              <div class="confirm-row">
+                <span class="confirm-lbl">Payment option</span><b class="confirm-val">${r.paymentOption === "advance" ? "Registration Fee (30% Advance)" : "Pay in Full"}</b>
               </div>
-              <div class="bar-row" style="grid-template-columns:1fr auto;margin-bottom:8px">
-                <span class="muted">Amount to transfer</span><b>${money(r.amount)}</b>
+              <div class="confirm-row">
+                <span class="confirm-lbl">Amount to transfer</span><b class="confirm-val">${money(r.amount)}</b>
               </div>
-              ${r.paymentOption === "advance" && cat() ? `<div class="bar-row" style="grid-template-columns:1fr auto;margin-bottom:8px">
-                <span class="muted">Remaining balance</span><b>${money(Math.max(0, cat().price - r.amount))} <span style="font-size:11px;font-weight:400;color:var(--muted)">(due by 30 April 2027)</span></b>
+              ${r.paymentOption === "advance" && cat() ? `<div class="confirm-row">
+                <span class="confirm-lbl">Remaining balance</span><b class="confirm-val">${money(Math.max(0, cat().price - r.amount))}<small class="confirm-due">(due by 30 April 2027)</small></b>
               </div>` : ""}
-              <div class="bar-row" style="grid-template-columns:1fr auto;margin:0">
-                <span class="muted">Payment status</span>
+              <div class="confirm-row">
+                <span class="confirm-lbl">Payment status</span>
                 <span class="pill ${isPaid ? "paid" : "pending"}">${isPaid ? "Paid ✓" : "Pending"}</span>
               </div>
             </div>
