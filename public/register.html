@@ -67,7 +67,7 @@
     <script>
       mountNav("register");
 
-      // ---- The Ticket Wizard: 3 steps, each stamping the live ticket ----
+      // ---- The Ticket Wizard: 4 steps, each stamping the live ticket ----
       const CAT_ICONS = ["🚪", "👥", "👨‍👩‍👦", "🎟️", "🌅", "🌞", "🌇"];
       const CAT_GRADS = [
         "linear-gradient(140deg,#22d3ee,#3b82f6)",
@@ -78,14 +78,22 @@
         "linear-gradient(140deg,#a78bfa,#7c3aed)",
         "linear-gradient(140deg,#34d399,#0ea5e9)",
       ];
-      const STEP_NAMES = ["Category", "Your details", "Ticket & pay"];
+      const STEP_NAMES = ["Category", "Your details", "Payment option", "Ticket & pay"];
 
       let PRICING = [];
       const state = {
         step: 0,
         sel: null, // index into PRICING
+        paymentOption: "full", // "full" or "advance"
         registration: null,
         name: "", email: "", phone: "", city: "", gender: "", notes: "",
+      };
+
+      const advanceAmt = (price) => Math.round(Number(price || 0) * 0.3);
+      const isAdvance = () => state.paymentOption === "advance";
+      const currentAmount = () => {
+        const c = cat();
+        return c ? (isAdvance() ? advanceAmt(c.price) : c.price) : 0;
       };
 
       const root = document.getElementById("reg-layout");
@@ -118,6 +126,8 @@
         const c = cat();
         const band = c ? bandStyle(c, state.sel) : "background:linear-gradient(140deg,#94a3b8,#64748b)";
         const face = c ? bandFace(c, state.sel) : "🎟️";
+        const amt = currentAmount();
+        const optionTag = c ? (isAdvance() ? " · 30% Reg Fee" : " · Pay in Full") : "";
         ticketEl.innerHTML =
           `<div class="tk-band" style="${band}">${face}</div>` +
           `<div class="tk-body"><span class="tk-kicker">Bangalore Convention · 09–11 July 2027</span>` +
@@ -125,8 +135,8 @@
             state.name ? escapeHtml(state.name) : '<span class="tk-phname">Your name here</span>'
           }</div>` +
           `<div class="tk-meta"><span>${
-            c ? escapeHtml(c.name) + " · " + escapeHtml(c.description || "") : "pick a category to begin"
-          }</span><b>${c ? money(c.price) : "—"}</b></div>` +
+            c ? escapeHtml(c.name) + optionTag + " · " + escapeHtml(c.description || "") : "pick a category to begin"
+          }</span><b>${c ? money(amt) : "—"}</b></div>` +
           `<div class="tk-perf"></div></div>` +
           `<div class="tk-stub"><span class="tk-code">BC-PREVIEW</span><span class="tk-bars">${Array.from(
             { length: 22 },
@@ -136,8 +146,8 @@
           `<span class="mt-ico" style="${band}">${face}</span>` +
           `<span class="mt-txt"><span class="mt-name">${
             state.name ? escapeHtml(state.name) : "Your ticket"
-          }</span><br><span class="mt-cat">${c ? escapeHtml(c.name) : "pick a category"}</span></span>` +
-          `<span class="mt-amt">${c ? money(c.price) : "—"}</span>`;
+          }</span><br><span class="mt-cat">${c ? escapeHtml(c.name) + optionTag : "pick a category"}</span></span>` +
+          `<span class="mt-amt">${c ? money(amt) : "—"}</span>`;
         if (retum) {
           [ticketEl, miniEl].forEach((el) => {
             el.classList.remove("retum");
@@ -156,14 +166,41 @@
 
       function paymentFlowHTML() {
         const c = cat();
+        const fullAmt = c ? c.price : 0;
+        const advAmt = c ? advanceAmt(c.price) : 0;
+        const isAdv = isAdvance();
+        const amt = currentAmount();
+        const remAmt = c ? Math.max(0, fullAmt - advAmt) : 0;
         const copyRow = (label, value, extraClass) =>
           `<div class="transfer-row ${extraClass || ""}"><span>${label}</span><strong>${escapeHtml(value)}</strong><button class="transfer-copy" type="button" data-copy-value="${escapeHtml(value)}" aria-label="Copy ${label}">Copy</button></div>`;
         return `
           <section class="payment-flow" aria-label="Bank transfer details and confirmation">
-            <div class="payment-summary"><h2>Make Payment</h2></div>
+            <div class="payment-summary">
+              <span class="pay-kicker">STEP 4 OF 4 · BANK TRANSFER</span>
+              <h2>Make Payment</h2>
+            </div>
             <div class="payment-route" aria-label="Payment steps">
               <div class="route-stop current"><i>1</i><span>Transfer</span></div><b class="route-line"></b><div class="route-stop"><i>2</i><span>Send proof</span></div><b class="route-line"></b><div class="route-stop"><i>3</i><span>Confirmed</span></div>
             </div>
+
+            <!-- Two option switch at top of bank details -->
+            <div class="bank-plan-selector" role="radiogroup" aria-label="Selected payment option">
+              <div class="bank-plan-btn ${!isAdv ? 'active' : ''}" data-plan="full" role="button" tabindex="0">
+                <div class="bank-plan-label">
+                  <span class="bank-plan-radio"><i></i></span>
+                  <span>Pay in full</span>
+                </div>
+                <strong class="bank-plan-price">${money(fullAmt)}</strong>
+              </div>
+              <div class="bank-plan-btn ${isAdv ? 'active' : ''}" data-plan="advance" role="button" tabindex="0">
+                <div class="bank-plan-label">
+                  <span class="bank-plan-radio"><i></i></span>
+                  <span>Pay registration fee (30%)</span>
+                </div>
+                <strong class="bank-plan-price">${money(advAmt)}</strong>
+              </div>
+            </div>
+
             <section class="transfer-card" aria-label="Bank transfer details">
               <div class="transfer-card-head"><div><span class="transfer-card-kicker">TRANSFER DESTINATION</span><h3>${escapeHtml(BANK_DETAILS.bank)}</h3></div><span class="transfer-bank-mark" aria-hidden="true">IF</span></div>
               <p class="transfer-branch">${escapeHtml(BANK_DETAILS.branch)} <span>·</span> Bengaluru</p>
@@ -174,12 +211,38 @@
               </div>
             </section>
             <div class="payment-proof-hint"><span class="proof-hint-icon" aria-hidden="true">↗</span><div><strong>After you transfer</strong><p>Send your name, mobile, email and a screenshot or transaction ID to the organisers on WhatsApp.</p></div></div>
-            <div class="payment-amount-banner" aria-label="Amount to transfer"><div><span>AMOUNT TO TRANSFER</span><small>Use this amount for your bank transfer</small></div><strong>${c ? money(c.price) : "—"}</strong></div>
-            <div class="payment-flow-actions"><button class="btn primary payment-confirm-btn" id="confirmPayment" type="button"><span>Confirm Payment</span><i aria-hidden="true">→</i></button><small>Your registration will be saved and WhatsApp will open to send your transfer screenshot.</small></div>
+            <div class="payment-amount-banner" aria-label="Amount to transfer">
+              <div>
+                <span>AMOUNT TO TRANSFER</span>
+                <small id="transferBannerNote">${
+                  isAdv
+                    ? `30% advance booking fee. Remaining balance ${money(remAmt)} due by 30 April 2027`
+                    : "Transfer this exact amount for your full convention registration"
+                }</small>
+              </div>
+              <strong id="transferBannerAmt">${c ? money(amt) : "—"}</strong>
+            </div>
+            <div class="wiz-nav" style="margin-top:0">
+              <button class="btn ghost" id="wBackToPlan" type="button">← Payment option</button>
+            </div>
+            <div class="payment-flow-actions">
+              <button class="btn primary payment-confirm-btn" id="confirmPayment" type="button"><span>Confirm Payment</span><i aria-hidden="true">→</i></button>
+              <small>Your registration will be saved and WhatsApp will open to send your transfer screenshot.</small>
+            </div>
           </section>`;
       }
 
       function attachPaymentFlowActions() {
+        stageEl.querySelectorAll(".bank-plan-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const plan = btn.dataset.plan;
+            if (state.paymentOption === plan) return;
+            state.paymentOption = plan;
+            state.registration = null;
+            paintStage();
+            paintTicket(false);
+          });
+        });
         stageEl.querySelectorAll("[data-copy-value]").forEach((btn) => {
           btn.addEventListener("click", async () => {
             const value = btn.dataset.copyValue || "";
@@ -197,48 +260,57 @@
             }
           });
         });
-        stageEl.querySelector("#confirmPayment").addEventListener("click", async (e) => {
-          const btn = e.currentTarget;
-          if (btn.disabled) return;
-          const origText = btn.innerHTML;
-          btn.disabled = true;
-          btn.textContent = "Saving registration…";
 
-          try {
-            if (!state.registration) {
-              const c = cat();
-              if (!(await ensureRegistrationsOpen())) {
+        const backBtn = stageEl.querySelector("#wBackToPlan");
+        if (backBtn) backBtn.addEventListener("click", () => go(2));
+
+        const confirmBtn = stageEl.querySelector("#confirmPayment");
+        if (confirmBtn) {
+          confirmBtn.addEventListener("click", async (e) => {
+            const btn = e.currentTarget;
+            if (btn.disabled) return;
+            const origText = btn.innerHTML;
+            btn.disabled = true;
+            btn.textContent = "Saving registration…";
+
+            try {
+              if (!state.registration) {
+                const c = cat();
+                if (!(await ensureRegistrationsOpen())) {
+                  btn.disabled = false;
+                  btn.innerHTML = origText;
+                  return;
+                }
+                state.registration = await api("/api/registrations", {
+                  method: "POST",
+                  body: JSON.stringify({
+                    name: state.name,
+                    email: state.email,
+                    phone: state.phone,
+                    city: state.city,
+                    gender: state.gender,
+                    notes: state.notes,
+                    categoryId: c.id,
+                    paymentOption: state.paymentOption,
+                    amount: currentAmount(),
+                  }),
+                });
+              }
+
+              const sentToWhatsApp = await showWhatsAppPaymentProof(state.registration);
+              if (sentToWhatsApp) {
+                showConfirmation(state.registration);
+              } else {
                 btn.disabled = false;
                 btn.innerHTML = origText;
-                return;
               }
-              state.registration = await api("/api/registrations", {
-                method: "POST",
-                body: JSON.stringify({
-                  name: state.name,
-                  email: state.email,
-                  phone: state.phone,
-                  city: state.city,
-                  gender: state.gender,
-                  notes: state.notes,
-                  categoryId: c.id,
-                }),
-              });
-            }
-
-            const sentToWhatsApp = await showWhatsAppPaymentProof(state.registration);
-            if (sentToWhatsApp) {
-              showConfirmation(state.registration);
-            } else {
+            } catch (err) {
+              toast(err.message || "Failed to save registration", "error");
               btn.disabled = false;
               btn.innerHTML = origText;
             }
-          } catch (err) {
-            toast(err.message || "Failed to save registration", "error");
-            btn.disabled = false;
-            btn.innerHTML = origText;
-          }
-        });
+          });
+        }
       }
 
       function paintStage() {
@@ -275,7 +347,7 @@
             `<select id="wGender" style="width:100%"><option value="">Prefer not to say</option><option>Male</option><option>Female</option><option>Other</option></select>` +
             `<span style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin:12px 0 5px">NOTES (DIETARY, ACCESSIBILITY, ETC.)</span>` +
             `<textarea id="wNotes" style="width:100%" placeholder="Anything we should know?"></textarea>` +
-            `<div class="wiz-nav"><button class="btn ghost" id="wBack" type="button">← Category</button><button class="btn primary" id="wNext" type="button">See my ticket →</button></div>`;
+            `<div class="wiz-nav"><button class="btn ghost" id="wBack" type="button">← Category</button><button class="btn primary" id="wNext" type="button">Choose payment option →</button></div>`;
 
           // restore + track values so hopping between steps loses nothing
           const bind = (id, key, tumbleName) => {
@@ -306,16 +378,86 @@
             }
             go(2);
           });
+        } else if (state.step === 2) {
+          const c = cat();
+          const fullAmt = c ? c.price : 0;
+          const advAmt = c ? advanceAmt(c.price) : 0;
+          const remAmt = c ? Math.max(0, fullAmt - advAmt) : 0;
+          d.innerHTML = `
+            <div class="pay-option-stage">
+              <span class="pay-kicker">STEP 3 OF 4 · PAYMENT OPTIONS</span>
+              <h2 style="margin:2px 0 6px;font-size:clamp(22px,2.5vw,26px);letter-spacing:-.035em">Select your payment option</h2>
+              <p class="muted" style="margin:0 0 14px;font-size:12.5px">
+                Selected package: <b>${c ? escapeHtml(c.name) : "Selected package"}</b> · Total package price: <b>${money(fullAmt)}</b>
+              </p>
+
+              <div class="pay-choice-grid">
+                <div class="pay-choice-card ${state.paymentOption === "full" ? "sel" : ""}" data-option="full" role="button" tabindex="0">
+                  <div class="pay-choice-top">
+                    <span class="pay-choice-badge full">Full Package</span>
+                    <span class="pay-choice-radio" aria-hidden="true"><i></i></span>
+                  </div>
+                  <h3 class="pay-choice-title">Pay in full</h3>
+                  <div class="pay-choice-amount">${money(fullAmt)}</div>
+                  <p class="pay-choice-desc">Pay 100% of your package now. Your full convention registration is confirmed upon payment verification.</p>
+                  <ul class="pay-choice-list">
+                    <li>✓ One-time bank transfer for the complete amount</li>
+                    <li>✓ No further payments needed before the event</li>
+                    <li>✓ Full package confirmed upon verification</li>
+                  </ul>
+                </div>
+
+                <div class="pay-choice-card ${state.paymentOption === "advance" ? "sel" : ""}" data-option="advance" role="button" tabindex="0">
+                  <div class="pay-choice-top">
+                    <span class="pay-choice-badge advance">30% Advance Booking</span>
+                    <span class="pay-choice-radio" aria-hidden="true"><i></i></span>
+                  </div>
+                  <h3 class="pay-choice-title">Pay the registration fee</h3>
+                  <div class="pay-choice-amount">${money(advAmt)}</div>
+                  <p class="pay-choice-desc">Secure your spot at the convention today with a 30% advance booking payment. Complete full registration by 30 April 2027.</p>
+                  <ul class="pay-choice-list">
+                    <li>✓ Pay 30% advance (${money(advAmt)}) to reserve your spot</li>
+                    <li>✓ 30% booking deadline: <b>31 March 2027</b></li>
+                    <li>✓ Remaining balance (${money(remAmt)}) due by <b>30 April 2027</b></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="pay-terms-callout">
+                <span class="proof-hint-icon" aria-hidden="true">ℹ</span>
+                <div>
+                  <strong>Payment &amp; Transfer Terms</strong>
+                  <p>Secure your spot at the convention with a 30% advance booking payment. Complete full registration by 30 April 2027. The 30% booking amount is non-refundable but transferable to another participant. The nominated participant must present their Aadhaar card on arrival.</p>
+                </div>
+              </div>
+
+              <div class="wiz-nav">
+                <button class="btn ghost" id="wBackToDetails" type="button">← Your details</button>
+                <button class="btn primary" id="wNextToBank" type="button">See bank details →</button>
+              </div>
+            </div>`;
+
+          d.querySelectorAll(".pay-choice-card").forEach((card) => {
+            card.addEventListener("click", () => {
+              state.paymentOption = card.dataset.option;
+              state.registration = null;
+              d.querySelectorAll(".pay-choice-card").forEach((cEl) => cEl.classList.toggle("sel", cEl === card));
+              paintTicket(false);
+            });
+          });
+
+          d.querySelector("#wBackToDetails").addEventListener("click", () => go(1));
+          d.querySelector("#wNextToBank").addEventListener("click", () => go(3));
         } else {
           d.innerHTML = paymentFlowHTML();
         }
         stageEl.appendChild(d);
-        if (state.step === 2) attachPaymentFlowActions();
+        if (state.step === 3) attachPaymentFlowActions();
       }
 
       function go(n, retumTicket) {
         state.step = n;
-        root.classList.toggle("at-ticket", n === 2);
+        root.classList.toggle("at-ticket", n === 3);
         paintSteps();
         paintStage();
         paintTicket(retumTicket !== false);
@@ -403,8 +545,14 @@
                 <span class="muted">Category</span><b>${escapeHtml(r.categoryName)}</b>
               </div>
               <div class="bar-row" style="grid-template-columns:1fr auto;margin-bottom:8px">
-                <span class="muted">Amount</span><b>${money(r.amount)}</b>
+                <span class="muted">Payment option</span><b>${r.paymentOption === "advance" ? "Registration Fee (30% Advance)" : "Pay in Full"}</b>
               </div>
+              <div class="bar-row" style="grid-template-columns:1fr auto;margin-bottom:8px">
+                <span class="muted">Amount to transfer</span><b>${money(r.amount)}</b>
+              </div>
+              ${r.paymentOption === "advance" && cat() ? `<div class="bar-row" style="grid-template-columns:1fr auto;margin-bottom:8px">
+                <span class="muted">Remaining balance</span><b>${money(Math.max(0, cat().price - r.amount))} <span style="font-size:11px;font-weight:400;color:var(--muted)">(due by 30 April 2027)</span></b>
+              </div>` : ""}
               <div class="bar-row" style="grid-template-columns:1fr auto;margin:0">
                 <span class="muted">Payment status</span>
                 <span class="pill ${isPaid ? "paid" : "pending"}">${isPaid ? "Paid ✓" : "Pending"}</span>

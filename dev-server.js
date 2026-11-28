@@ -332,11 +332,15 @@ async function handleApi(req, res, url) {
       const cat = PRICING.find((c) => c.id === body.categoryId);
       if (!body.name || !body.email || !body.phone || !cat)
         return json(res, { error: "Name, email, phone and a valid category are required." }, 400);
+      const isAdvance = body.paymentOption === "advance" || body.paymentOption === "registration-fee";
+      const regAmount = isAdvance ? Math.round(cat.price * 0.3) : cat.price;
       const record = {
         id: "local-" + Date.now(),
         name: body.name, email: body.email, phone: body.phone,
         city: body.city || "", gender: body.gender || "", notes: body.notes || "",
-        categoryId: cat.id, categoryName: cat.name, amount: cat.price,
+        categoryId: cat.id, categoryName: cat.name,
+        paymentOption: isAdvance ? "advance" : "full",
+        amount: regAmount,
         paid: false, createdAt: new Date().toISOString(),
         ticketCode: devTicketCode(),
       };

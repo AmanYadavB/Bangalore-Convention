@@ -7,3 +7,4 @@ docs/
 *.pdf
 !public/docs/
 !public/docs/BIAAC_2027_High_Resolution_GSO.pdf
+!public/docs/BIAAC_2027_All_Page_Final.pdf

@@ -493,7 +493,7 @@ const NAV_LINKS = [
   // one click away; the policy pages below do not belong in a visitor's nav.
   { href: "about.html", label: "About", key: "about", icon: "🕊️" },
   // Opens in the shared in-page viewer; the PDF is also downloadable there.
-  { href: "docs/BIAAC_2027_High_Resolution_GSO.pdf", label: "Brochure", key: "brochure", icon: "📄" },
+  { href: "docs/BIAAC_2027_All_Page_Final.pdf", label: "Brochure", key: "brochure", icon: "📄" },
   // Registration is public, but the developer workbench should not present it
   // as one of that role's pages. Signed-out visitors and admins still see it.
   { href: "register.html", label: "Register", key: "register", icon: "📝" },
@@ -582,12 +582,12 @@ function renderNav(active, opts) {
           <header class="brochure-bar">
             <div><span class="brochure-kicker">BIAAC 2027</span><h2 id="brochureTitle">Convention brochure</h2></div>
             <div class="brochure-actions">
-              <a class="brochure-download" href="docs/BIAAC_2027_High_Resolution_GSO.pdf" download>Download <span aria-hidden="true">↓</span></a>
+              <a class="brochure-download" href="docs/BIAAC_2027_All_Page_Final.pdf" download>Download <span aria-hidden="true">↓</span></a>
               <button class="brochure-close" type="button" aria-label="Close brochure">×</button>
             </div>
           </header>
           <div class="brochure-reader">
-            <iframe src="docs/BIAAC_2027_High_Resolution_GSO.pdf" title="BIAAC 2027 convention brochure"></iframe>
+            <iframe src="docs/BIAAC_2027_All_Page_Final.pdf" title="BIAAC 2027 convention brochure"></iframe>
             <div class="brochure-mobile-pages" aria-label="BIAAC 2027 convention brochure pages">
               <img src="img/brochure/page-1.jpg" alt="BIAAC 2027 convention brochure, page 1" fetchpriority="high">
               <img src="img/brochure/page-2.jpg" alt="BIAAC 2027 convention brochure, page 2" loading="lazy">
@@ -753,7 +753,7 @@ function paintNav(active, opts) {
       document.body.classList.add("brochure-open");
       brochureSheet.focus({ preventScroll: true });
     };
-    document.querySelectorAll('.nav a[href="docs/BIAAC_2027_High_Resolution_GSO.pdf"], #navOverlay a[href="docs/BIAAC_2027_High_Resolution_GSO.pdf"]').forEach((a) =>
+    document.querySelectorAll('.nav a[href*="docs/BIAAC_2027"], #navOverlay a[href*="docs/BIAAC_2027"]').forEach((a) =>
       a.addEventListener("click", (e) => {
         e.preventDefault();
         openBrochure(a);
@@ -1984,12 +1984,15 @@ siteState().then((st) => applyPaymentSettings(st && st.payment));
 function showWhatsAppPaymentProof(record) {
   const ref = "BC-" + String(record.id || "").slice(0, 8).toUpperCase();
   const whatsappDisplay = "+" + PAYMENT_WHATSAPP.slice(0, 2) + " " + PAYMENT_WHATSAPP.slice(2, 7) + " " + PAYMENT_WHATSAPP.slice(7);
+  const isAdvance = record.paymentOption === "advance" || record.paymentOption === "registration-fee";
+  const optionTitle = isAdvance ? "Registration Fee (30% Advance)" : "Pay in Full";
   const message = [
     "Hello, I would like to register for the Bangalore Convention.",
     "Name: " + (record.name || ""),
     "Mobile: " + (record.phone || ""),
     "Email: " + (record.email || ""),
     "Package: " + (record.categoryName || ""),
+    "Payment Option: " + optionTitle,
     "Amount: " + money(record.amount),
     "Booking reference: " + ref,
     "I have transferred the payment. I will attach the screenshot or share the transaction ID here.",
@@ -2006,7 +2009,7 @@ function showWhatsAppPaymentProof(record) {
       '<div class="proof-kicker">YOUR LAST STEP</div>' +
       '<h3 id="paymentProofTitle">Send your payment proof</h3>' +
       '<p>WhatsApp to <strong>' + escapeHtml(whatsappDisplay) + '</strong> will open with your name, package, amount and booking reference ready. Attach your transfer screenshot or add the transaction ID before you send.</p>' +
-      '<div class="proof-reference"><span>BOOKING REFERENCE</span><b>' + escapeHtml(ref) + '</b><small>' + escapeHtml(money(record.amount)) + ' · ' + escapeHtml(record.categoryName || "Convention registration") + '</small></div>' +
+      '<div class="proof-reference"><span>BOOKING REFERENCE</span><b>' + escapeHtml(ref) + '</b><small>' + escapeHtml(money(record.amount)) + ' · ' + escapeHtml(record.categoryName || "Convention registration") + ' (' + escapeHtml(optionTitle) + ')</small></div>' +
       '<a class="btn primary proof-send" target="_blank" rel="noopener" href="' + whatsappUrl + '"><span aria-hidden="true">◉</span><span class="proof-send-label">Open WhatsApp</span><span class="proof-send-number">· ' + escapeHtml(whatsappDisplay) + '</span></a>' +
       '<button type="button" class="btn ghost proof-later">I still need to make the transfer</button>' +
       '</section>';

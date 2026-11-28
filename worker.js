@@ -122,7 +122,8 @@ const DATA_DDL = [
      confirmation_email_queued_at TEXT,
      order_id TEXT,
      order_amount INTEGER,
-     created_at TEXT NOT NULL
+     created_at TEXT NOT NULL,
+     payment_option TEXT DEFAULT 'full'
    )`,
   `CREATE INDEX IF NOT EXISTS idx_registrations_created ON registrations (created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_registrations_order ON registrations (order_id)`,
@@ -155,6 +156,7 @@ function rowToRegistration(row) {
     categoryName: row.category_name,
     amount: Number(row.amount) || 0,
     paid: !!row.paid,
+    paymentOption: row.payment_option || "full",
     createdAt: row.created_at,
   };
   if (row.payment_id) r.paymentId = row.payment_id;
@@ -214,6 +216,7 @@ const DATA_MIGRATIONS = [
   "ALTER TABLE registrations ADD COLUMN checked_in_at TEXT",
   "ALTER TABLE registrations ADD COLUMN checked_in_by TEXT",
   "ALTER TABLE registrations ADD COLUMN confirmation_email_queued_at TEXT",
+  "ALTER TABLE registrations ADD COLUMN payment_option TEXT DEFAULT 'full'",
   "CREATE UNIQUE INDEX IF NOT EXISTS idx_registrations_ticket ON registrations (ticket_code)",
 ];
 
@@ -283,18 +286,19 @@ async function insertRegistration(env, r) {
   // screen keys its QR and its downloadable ticket off r.ticketCode — without
   // this the row had a code but the delegate never saw one.
   if (!r.ticketCode) r.ticketCode = newTicketCode();
+  const paymentOption = r.paymentOption || "full";
   await env.CONVENTION_DB.prepare(
     `INSERT INTO registrations
        (id, name, email, phone, city, gender, notes, category_id, category_name,
         amount, paid, payment_id, paid_at, confirmation_email_queued_at, order_id,
-        order_amount, created_at, ticket_code)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        order_amount, created_at, ticket_code, payment_option)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).bind(
     r.id, r.name, r.email, r.phone, r.city || "", r.gender || "", r.notes || "",
     r.categoryId, r.categoryName, Number(r.amount) || 0, r.paid ? 1 : 0,
     r.paymentId || null, r.paidAt || null, r.confirmationEmailQueuedAt || null,
     r.orderId || null, r.orderAmount == null ? null : Number(r.orderAmount),
-    r.createdAt || new Date().toISOString(), r.ticketCode
+    r.createdAt || new Date().toISOString(), r.ticketCode, paymentOption
   ).run();
   return r;
 }
@@ -2309,7 +2313,7 @@ function withSecurityHeaders(res, env, url) {
   // must agree with frame-ancestors or browsers will reject the embedded PDF.
   h.set(
     "x-frame-options",
-    url.pathname === "/docs/BIAAC_2027_High_Resolution_GSO.pdf" ? "SAMEORIGIN" : "DENY"
+    url.pathname.startsWith("/docs/BIAAC_2027") ? "SAMEORIGIN" : "DENY"
   );
   h.set("cross-origin-opener-policy", "same-origin");
   // microphone=(self) and camera=(self), NOT () — the chat widget uses
@@ -4117,6 +4121,8 @@ async function handleApi(request, env, ctx) {
       if (!isValidEmail(email)) {
         return json({ error: "Enter a valid email address." }, 400);
       }
+      const isAdvance = body.paymentOption === "advance" || body.paymentOption === "registration-fee";
+      const regAmount = isAdvance ? Math.round(category.price * 0.3) : category.price;
       const record = {
         id: crypto.randomUUID(),
         name,
@@ -4127,7 +4133,8 @@ async function handleApi(request, env, ctx) {
         notes: (body.notes || "").trim(),
         categoryId: category.id,
         categoryName: category.name,
-        amount: category.price,
+        amount: regAmount,
+        paymentOption: isAdvance ? "advance" : "full",
         paid: false,
         createdAt: new Date().toISOString(),
       };

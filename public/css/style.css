@@ -3779,6 +3779,44 @@ body.brochure-open { overflow: hidden; }
 .payment-confirm-btn:hover i { transform: translateX(3px); }
 .payment-flow-actions > small { color: var(--muted); font-size: 9.5px; text-align: center; }
 
+/* ---------- Step 2 & 3: Payment Options ---------- */
+.pay-kicker { display: block; font-size: 10px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.pay-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
+.pay-choice-card { position: relative; display: flex; flex-direction: column; padding: 18px 16px; border: 1.5px solid var(--border); border-radius: 16px; background: var(--card); cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; text-align: left; }
+.pay-choice-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.pay-choice-card.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 3%, var(--card)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent), 0 8px 24px rgba(79,70,229,.08); }
+.pay-choice-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.pay-choice-badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.pay-choice-badge.full { background: color-mix(in srgb, var(--accent) 12%, var(--card)); color: var(--accent); }
+.pay-choice-badge.advance { background: #fef3c7; color: #b45309; }
+.pay-choice-radio { display: grid; width: 20px; height: 20px; place-items: center; border: 1.5px solid var(--border); border-radius: 50%; background: var(--card); }
+.pay-choice-card.sel .pay-choice-radio { border-color: var(--accent); background: var(--accent); }
+.pay-choice-card.sel .pay-choice-radio i { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+.pay-choice-title { margin: 4px 0 2px; font-size: 17px; font-weight: 800; letter-spacing: -.03em; color: var(--text); }
+.pay-choice-amount { font-size: 26px; font-weight: 900; letter-spacing: -.04em; color: var(--accent); margin: 4px 0 8px; }
+.pay-choice-desc { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.pay-choice-list { margin: 0; padding: 0; list-style: none; font-size: 11.5px; color: var(--text); display: grid; gap: 5px; }
+.pay-choice-list li { display: flex; align-items: baseline; gap: 6px; line-height: 1.4; }
+.pay-terms-callout { display: flex; align-items: flex-start; gap: 11px; margin-top: 14px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--border)); border-radius: 13px; background: color-mix(in srgb, var(--accent) 5%, var(--card)); }
+.pay-terms-callout strong { display: block; color: var(--text); font-size: 12px; }
+.pay-terms-callout p { margin: 2px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+
+/* Two option toggle on bank details screen */
+.bank-plan-selector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 4px; }
+.bank-plan-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); cursor: pointer; transition: border-color .15s ease, background .15s ease; user-select: none; }
+.bank-plan-btn:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.bank-plan-btn.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--card)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent); }
+.bank-plan-label { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 750; color: var(--text); }
+.bank-plan-radio { display: grid; width: 16px; height: 16px; place-items: center; border: 1.5px solid var(--border); border-radius: 50%; background: var(--card); }
+.bank-plan-btn.active .bank-plan-radio { border-color: var(--accent); background: var(--accent); }
+.bank-plan-btn.active .bank-plan-radio i { width: 5px; height: 5px; border-radius: 50%; background: #fff; }
+.bank-plan-price { font-size: 13.5px; font-weight: 850; color: var(--accent); white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .pay-choice-grid { grid-template-columns: 1fr; }
+  .bank-plan-selector { grid-template-columns: 1fr; }
+}
+
 .ticket {
   border-radius: 18px; overflow: hidden;
   border: 1px solid var(--border); background: var(--card);
