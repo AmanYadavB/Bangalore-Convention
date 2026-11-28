@@ -7641,12 +7641,15 @@ html.data-wait:not(.veil-up) .biaac-name {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 0 18px;
   height: 24px;
+  overflow: hidden;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: #4ade80;
   background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(20, 83, 45, 0.85), rgba(127, 29, 29, 0.85));
   border-bottom: 1px solid rgba(74, 222, 128, 0.45);
@@ -7654,6 +7657,25 @@ html.data-wait:not(.veil-up) .biaac-name {
   position: relative;
   z-index: 25;
   pointer-events: none;
+}
+
+.doom-hud-bar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-hud-bar {
+    padding: 0 10px;
+    gap: 8px;
+    font-size: 9px;
+    letter-spacing: 0.07em;
+  }
+  .doom-hud-bar span:nth-child(2) {
+    display: none;
+  }
 }
 
 [data-theme="doomsday-day"] .doom-hud-bar {

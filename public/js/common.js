@@ -46,11 +46,11 @@ function isDoomsdaySeason() {
     host === "127.0.0.1" ||
     window.location.protocol === "file:";
   if (isStagingOrLocal) return true;
-  // Production window: Nov 20 through Jan 2 (after Dec 10, shown only if user declines Christmas)
+  // Production window: Dec 10 through Jan 2 (shown only if user declines Christmas)
   const now = new Date();
   const m = now.getMonth();
   const d = now.getDate();
-  return (m === 10 && d >= 20) || m === 11 || (m === 0 && d <= 2);
+  return (m === 11 && d >= 10) || (m === 0 && d <= 2);
 }
 
 function isChristmasSeason() {
@@ -3851,8 +3851,8 @@ function mountMascot() {
       yesCls: "xmas-modal-yes",
       noCls: "xmas-modal-no",
       ariaLabel: "Christmas theme invitation",
-      title: "festivals are here! \uD83C\uDF85",
-      body: 'yo! I even put on my Santa suit for this \u2014 wanna <span class="xmas-hl">change theme</span> and try the Christmas look? \u2728',
+      title: "Try Christmas theme \uD83C\uDF85",
+      body: "yo! I even put on my Santa suit for this \u2014 wanna change theme and try the Christmas look? \u2728",
       yesLabel: "\uD83C\uDF84 Yes, change theme!",
       noLabel: "Nah, keep normal",
       mode: "santa",
