@@ -7987,51 +7987,6 @@ html.data-wait:not(.veil-up) .biaac-name {
   flex-wrap: wrap;
 }
 
-/* --- Compact Floating Theme Switcher Pill (Normal / Christmas / Doomsday) --- */
-.theme-pill-bar {
-  position: fixed;
-  bottom: 18px;
-  left: 18px;
-  z-index: 90;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(10px);
-}
-
-.theme-pill-btn {
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 6px 11px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
-  white-space: nowrap;
-}
-
-.theme-pill-btn:hover {
-  color: var(--text);
-}
-
-.theme-pill-btn.active {
-  background: var(--accent);
-  color: #ffffff;
-}
-
-body.chat-open .theme-pill-bar {
-  opacity: 0;
-  pointer-events: none;
-}
-
 @media (max-width: 760px) {
   :is([data-theme="doomsday"], [data-theme="doomsday-day"]) .doom-ground-decor {
     bottom: 2px;
@@ -8071,13 +8026,5 @@ body.chat-open .theme-pill-bar {
   }
   .doom-modal-stage {
     height: 128px;
-  }
-  .theme-pill-bar {
-    bottom: 12px;
-    left: 12px;
-  }
-  .theme-pill-btn {
-    padding: 5px 9px;
-    font-size: 11px;
   }
 }

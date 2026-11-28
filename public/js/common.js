@@ -262,15 +262,6 @@ function syncDoomsdayEffects(name) {
   }
 }
 
-function syncThemePills(name) {
-  const bar = document.getElementById("themePillBar");
-  if (!bar) return;
-  const family = isChristmasTheme(name) ? "christmas" : isDoomsdayTheme(name) ? "doomsday" : "normal";
-  bar.querySelectorAll(".theme-pill-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.family === family);
-  });
-}
-
 function applyTheme(name) {
   if (isChristmasTheme(name) && !isChristmasSeason()) {
     name = "daylight";
@@ -302,7 +293,6 @@ function applyTheme(name) {
   }
   syncChristmasEffects(name);
   syncDoomsdayEffects(name);
-  syncThemePills(name);
 }
 
 function toggleTheme() {
@@ -2550,42 +2540,6 @@ function mountMascot() {
     };
     requestAnimationFrame(step);
   };
-
-  // Compact floating theme switcher pill (Normal / Christmas / Doomsday)
-  if (!document.getElementById("themePillBar")) {
-    const bar = document.createElement("div");
-    bar.id = "themePillBar";
-    bar.className = "theme-pill-bar";
-    bar.setAttribute("role", "group");
-    bar.setAttribute("aria-label", "Theme switcher");
-    const items = [
-      { family: "normal", label: "\u2600\uFE0F Normal" },
-      ...(isChristmasSeason() ? [{ family: "christmas", label: "\uD83C\uDF84 Xmas" }] : []),
-      ...(isDoomsdaySeason() ? [{ family: "doomsday", label: "\u26A1 Doom" }] : []),
-    ];
-    if (items.length > 1) {
-      bar.innerHTML = items
-        .map((it) => `<button type="button" class="theme-pill-btn" data-family="${it.family}">${it.label}</button>`)
-        .join("");
-      document.body.appendChild(bar);
-      syncThemePills(currentTheme());
-      bar.addEventListener("click", (e) => {
-        const btn = e.target.closest(".theme-pill-btn");
-        if (!btn) return;
-        const fam = btn.dataset.family;
-        const isDark = currentTheme() === "midnight" || currentTheme() === "christmas" || currentTheme() === "doomsday";
-        sessionStorage.setItem("bc_xmas_prompt_seen", "1");
-        sessionStorage.setItem("bc_doom_prompt_seen", "1");
-        if (fam === "normal") {
-          applyTheme(isDark ? "midnight" : "daylight");
-        } else if (fam === "christmas" && !isChristmasTheme(currentTheme())) {
-          scratchRevealTheme(isDark ? "christmas" : "christmas-day", "santa");
-        } else if (fam === "doomsday" && !isDoomsdayTheme(currentTheme())) {
-          scratchRevealTheme(isDark ? "doomsday" : "doomsday-day", "doom");
-        }
-      });
-    }
-  }
 
   const showThemeInvite = (opts, delay) => {
     // delay defaults to 1800ms; onReject fires after user dismisses without accepting
