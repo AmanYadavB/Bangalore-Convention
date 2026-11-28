@@ -6617,3 +6617,738 @@ html.data-wait:not(.veil-up) .biaac-name {
     font-size: 11px;
   }
 }
+
+/* ==========================================================================
+   CHRISTMAS THEMES (Night: refined Deep Forest; Day: Daylight Bright)
+   Default daylight & midnight themes remain completely untouched.
+   ========================================================================== */
+.xmas-lights,
+.xmas-snow,
+.xmas-hero-tree,
+.xmas-merry-hang,
+.xmas-ornaments,
+.xmas-ground-decor {
+  display: none;
+}
+
+/* --- Christmas Night (Refined Deep Forest) --- */
+[data-theme="christmas"] {
+  --bg: #0e1d15;
+  --bg-2: #14281d;
+  --card: #152e20;
+  --card-2: #1c3b29;
+  --border: rgba(74, 222, 128, 0.42);
+  --border-soft: rgba(250, 204, 21, 0.3);
+  --text: #f8fafc;
+  --muted: #cbd5e1;
+  --accent: #dc2626;
+  --accent-2: #eab308;
+  --accent-3: #16a34a;
+  --accent-ink: #991b1b;
+  --green: #4ade80;
+  --amber: #facc15;
+  --red: #f87171;
+  --danger: var(--red);
+  --shadow: 0 6px 16px rgba(0, 0, 0, 0.35), 0 18px 40px -12px rgba(0, 0, 0, 0.6);
+  --shadow-sm: 0 3px 8px rgba(0, 0, 0, 0.3), 0 10px 24px -8px rgba(0, 0, 0, 0.5);
+  --ring: 0 0 0 3px rgba(250, 204, 21, 0.38);
+  --bg-glow:
+    radial-gradient(ellipse at 50% 0%, rgba(22, 163, 74, 0.16), transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(234, 179, 8, 0.08), transparent 45%),
+    #0e1d15;
+  --nav-bg: rgba(14, 29, 21, 0.94);
+}
+
+/* --- Christmas Day (Daylight Bright) --- */
+[data-theme="christmas-day"] {
+  --bg: #fffaf3;
+  --bg-2: #fef2e4;
+  --card: #ffffff;
+  --card-2: #fff5f5;
+  --border: rgba(220, 38, 38, 0.28);
+  --border-soft: rgba(21, 128, 61, 0.22);
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #dc2626;
+  --accent-2: #b45309;
+  --accent-3: #15803d;
+  --accent-ink: #b91c1c;
+  --green: #15803d;
+  --amber: #b45309;
+  --red: #dc2626;
+  --danger: var(--red);
+  --shadow: 0 6px 16px rgba(15, 23, 42, 0.08), 0 18px 38px -12px rgba(185, 28, 28, 0.15);
+  --shadow-sm: 0 3px 8px rgba(15, 23, 42, 0.06), 0 8px 20px -8px rgba(185, 28, 28, 0.1);
+  --ring: 0 0 0 3px rgba(220, 38, 38, 0.24);
+  --bg-glow:
+    radial-gradient(ellipse at 18% 0%, rgba(220, 38, 38, 0.08), transparent 50%),
+    radial-gradient(ellipse at 82% 8%, rgba(21, 128, 61, 0.09), transparent 50%),
+    #fffaf3;
+  --nav-bg: rgba(255, 250, 243, 0.96);
+}
+
+/* --- Shared Christmas Effects & Layout --- */
+/* Snow sits behind cards, buttons, and hero foreground so flakes never cross over them */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-snow {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .hero > h1,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .hero > .countdown,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .hero > .hero-meta,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .hero > .hero-cta,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .container,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .card,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .btn {
+  position: relative;
+  z-index: 3;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-lights {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 42px;
+  z-index: 120;
+  pointer-events: none;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-lights svg {
+  width: 100%;
+  height: 42px;
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 7px var(--glow)); }
+  50% { opacity: 0.35; filter: drop-shadow(0 0 2px var(--glow)); }
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-bulb,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-tree-bulb {
+  animation: xmas-twinkle 1.6s ease-in-out infinite;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-hero-tree {
+  display: block;
+  position: absolute;
+  bottom: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 0;
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+[data-theme="christmas-day"] .xmas-hero-tree {
+  opacity: 0.11;
+}
+
+/* --- Santa Mascot Outfit (active in Christmas themes OR when .is-santa is set) --- */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-antenna,
+.is-santa .eb-antenna {
+  background: transparent;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-antenna::after,
+.is-santa .eb-antenna::after {
+  top: -11px;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+  animation: none;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-head,
+.is-santa .eb-head {
+  overflow: visible;
+}
+
+/* Red Santa hat cone */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-head::before,
+.is-santa .eb-head::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 3px;
+  width: 0;
+  height: 0;
+  border-left: 15px solid transparent;
+  border-right: 15px solid transparent;
+  border-bottom: 14px solid #dc2626;
+  pointer-events: none;
+}
+
+/* Fluffy white hat brim */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-head::after,
+.is-santa .eb-head::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  height: 5px;
+  border-radius: 4px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-eye,
+.is-santa .eb-eye {
+  background: #1e293b;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-mouth,
+.is-santa .eb-mouth {
+  background: #991b1b;
+  bottom: 5px;
+}
+
+/* Red Santa suit + black belt */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-body,
+.is-santa .eb-body {
+  background: linear-gradient(180deg, #dc2626 0 46%, #111827 46% 70%, #dc2626 70% 100%);
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.28), 0 4px 10px -4px rgba(185, 28, 28, 0.55);
+}
+
+/* Fluffy white Santa beard overlapping chin */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-body::before,
+.is-santa .eb-body::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 4px;
+  width: 22px;
+  height: 8px;
+  border-radius: 0 0 12px 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+/* Gold belt buckle */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-body::after,
+.is-santa .eb-body::after {
+  content: "";
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 7px;
+  height: 5px;
+  border: 1.5px solid #fde047;
+  border-radius: 1px;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-arm,
+.is-santa .eb-arm {
+  background: #dc2626;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .eb-legs i,
+.is-santa .eb-legs i {
+  background: #111827;
+}
+
+/* --- Santa Helicopter Rotor (Fans) --- */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .fm-rotor,
+.xmas-scratch-santa .fm-rotor {
+  top: -15px;
+  width: 54px;
+  height: 7px;
+}
+
+.xmas-scratch-santa .fm-rotor {
+  opacity: 1;
+}
+
+[data-theme="christmas"] .fm-rotor::before,
+.xmas-scratch-santa .fm-rotor::before {
+  background: radial-gradient(closest-side, rgba(254, 240, 138, 0.96), rgba(255, 255, 255, 0.45) 62%, transparent 80%);
+}
+
+[data-theme="christmas"] .fm-rotor::after,
+.xmas-scratch-santa .fm-rotor::after {
+  background: #fde047;
+}
+
+[data-theme="christmas-day"] .fm-rotor::before {
+  background: radial-gradient(closest-side, rgba(185, 28, 28, 0.92), rgba(250, 204, 21, 0.45) 62%, transparent 80%);
+}
+
+[data-theme="christmas-day"] .fm-rotor::after {
+  background: #b91c1c;
+}
+
+/* --- Santa Screen-Scratch Theme Transition --- */
+.xmas-scratch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.xmas-scratch-overlay canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.xmas-scratch-santa {
+  position: fixed;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%) scale(2.1);
+  z-index: 9999;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+}
+
+/* --- Solid-color Trees & Objects on Hero Wave Ground --- */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ground-decor {
+  display: block;
+  position: absolute;
+  bottom: 16px;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ground-left {
+  left: max(18px, 4%);
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ground-right {
+  right: max(18px, 4%);
+}
+
+@media (max-width: 760px) {
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ground-decor {
+    bottom: 2px;
+    transform: scale(0.58);
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ground-left {
+    left: -18px;
+    transform-origin: bottom left;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ground-right {
+    right: -18px;
+    transform-origin: bottom right;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-hero-tree svg {
+    width: 300px;
+    height: auto;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-hang {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-part {
+    font-size: 10.5px;
+    padding: 5px 12px;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ornaments {
+    margin-top: -8px;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-string {
+    height: 11px;
+  }
+  :is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ball {
+    font-size: 16px;
+  }
+  .xmas-santa-modal {
+    padding: 22px 18px 20px;
+  }
+  .xmas-santa-stage {
+    height: 128px;
+  }
+}
+
+/* --- Mascot Interactive Christmas Theme Prompt (all themes) --- */
+.fab-bubble.xmas-ask {
+  display: block;
+  max-width: 220px;
+  padding: 10px 12px;
+  pointer-events: auto;
+  text-align: left;
+  font-size: 12.5px;
+}
+
+.xmas-ask-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.xmas-ask-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.xmas-ask-btn:hover {
+  transform: translateY(-1px);
+}
+
+.xmas-ask-btn.yes {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  color: #ffffff;
+}
+
+.xmas-ask-btn.no {
+  background: var(--card-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+/* --- Big Center-Screen Santa Invitation Popup --- */
+.xmas-santa-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(8, 12, 22, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.xmas-santa-backdrop.show {
+  opacity: 1;
+}
+
+.xmas-santa-modal {
+  width: min(410px, 100%);
+  background: var(--card);
+  color: var(--text);
+  border: 2px solid rgba(220, 38, 38, 0.45);
+  border-radius: 22px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.45);
+  transform: scale(0.9) translateY(14px);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.xmas-santa-backdrop.show .xmas-santa-modal {
+  transform: scale(1) translateY(0);
+}
+
+.xmas-santa-modal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #dc2626, #eab308, #16a34a);
+}
+
+.xmas-santa-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 150px;
+  margin-bottom: 10px;
+}
+
+@keyframes santaEntrance {
+  0% { opacity: 0; transform: translateY(-44px) scale(0.8) rotate(-14deg); }
+  55% { opacity: 1; transform: translateY(8px) scale(2.5) rotate(8deg); }
+  78% { transform: translateY(-4px) scale(2.3) rotate(-4deg); }
+  100% { opacity: 1; transform: translateY(0) scale(2.35) rotate(0deg); }
+}
+
+@keyframes santaFloat {
+  0%, 100% { transform: translateY(0) scale(2.35) rotate(-3deg); }
+  50% { transform: translateY(-6px) scale(2.38) rotate(3deg); }
+}
+
+.xmas-santa-stage .ebot {
+  transform: scale(2.35);
+  transform-origin: center center;
+  animation:
+    santaEntrance 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    santaFloat 2.6s ease-in-out 0.8s infinite;
+}
+
+.xmas-hl {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 7px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  box-shadow: 0 3px 10px -2px rgba(220, 38, 38, 0.45);
+}
+
+.xmas-santa-modal h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.xmas-santa-modal p {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.xmas-santa-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@keyframes xmasHangIn {
+  0% { opacity: 0; transform: translateY(-42px) rotate(-5deg); }
+  65% { opacity: 1; transform: translateY(5px) rotate(2.5deg); }
+  85% { transform: translateY(-2px) rotate(-1.5deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-hang {
+  display: inline-flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  position: relative;
+  z-index: 3;
+  margin-bottom: 14px;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-part {
+  position: relative;
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  border: 1px solid rgba(254, 240, 138, 0.45);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 18px rgba(220, 38, 38, 0.4);
+  transform-origin: top center;
+  opacity: 0;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-part::before {
+  content: "";
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  width: 1.5px;
+  height: 24px;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, transparent, rgba(250, 204, 21, 0.85));
+  pointer-events: none;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-part.p1 {
+  animation:
+    xmasHangIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards,
+    xmas-sway 3.6s ease-in-out 2.1s infinite;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-merry-part.p2 {
+  animation:
+    xmasHangIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.75s forwards,
+    xmas-sway 3.6s ease-in-out 2.65s infinite;
+}
+
+/* Keep .biaac-tiles i exact same size/padding/font-size; only style colors */
+[data-theme="christmas"] .biaac-tiles i {
+  background: rgba(21, 44, 32, 0.96);
+  border-color: rgba(250, 204, 21, 0.55);
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="christmas-day"] .biaac-tiles i {
+  background: #ffffff;
+  border-color: rgba(220, 38, 38, 0.35);
+  box-shadow: 0 10px 24px -10px rgba(185, 28, 28, 0.2);
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .biaac-tiles i.aa {
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  border-color: rgba(254, 240, 138, 0.6);
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .biaac-tiles i.aa b {
+  -webkit-text-fill-color: #ffffff;
+}
+
+/* Restrained swaying ornaments */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ornaments {
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+  margin-top: -12px;
+  margin-bottom: 6px;
+  position: relative;
+  z-index: 2;
+  opacity: 0.85;
+}
+
+@keyframes xmas-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ornament {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: xmas-sway 3.4s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-string {
+  width: 1.5px;
+  height: 16px;
+  background: linear-gradient(to bottom, rgba(234, 179, 8, 0.65), rgba(234, 179, 8, 0.2));
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .xmas-ball {
+  font-size: 20px;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
+}
+
+/* --- Highlighted Cards, Meta Pills & Countdown --- */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .card {
+  position: relative;
+  overflow: hidden;
+  border-width: 1.5px;
+}
+
+[data-theme="christmas"] .card {
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="christmas"] .card:hover,
+[data-theme="christmas"] .feature-card:hover {
+  border-color: rgba(250, 204, 21, 0.55);
+  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.25), var(--shadow);
+}
+
+[data-theme="christmas-day"] .card:hover,
+[data-theme="christmas-day"] .feature-card:hover {
+  border-color: rgba(220, 38, 38, 0.45);
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.16), var(--shadow);
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, #dc2626, #eab308, #16a34a);
+}
+
+[data-theme="christmas"] .feature-icon {
+  background: rgba(220, 38, 38, 0.22);
+  border: 1.5px solid rgba(250, 204, 21, 0.45);
+  box-shadow: 0 6px 16px -6px rgba(220, 38, 38, 0.5);
+}
+
+[data-theme="christmas-day"] .feature-icon {
+  background: rgba(220, 38, 38, 0.1);
+  border: 1.5px solid rgba(220, 38, 38, 0.3);
+  box-shadow: 0 6px 14px -6px rgba(220, 38, 38, 0.2);
+}
+
+[data-theme="christmas"] .feature-card h3 {
+  color: #fef08a;
+}
+
+[data-theme="christmas-day"] .feature-card h3 {
+  color: #991b1b;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .count-box,
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .hero-meta > div {
+  background: var(--card);
+  border-width: 1.5px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* --- Highlighted Buttons --- */
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .btn.primary {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  border: 1px solid rgba(254, 240, 138, 0.5);
+  color: #ffffff;
+  box-shadow: 0 8px 24px -4px rgba(220, 38, 38, 0.55);
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"]) .btn.primary:hover {
+  background: linear-gradient(135deg, #f87171, #dc2626);
+  box-shadow: 0 12px 28px -4px rgba(220, 38, 38, 0.68);
+}
+
+[data-theme="christmas"] .btn.ghost {
+  background: #1a3b29;
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  color: #ffffff;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="christmas"] .btn.ghost:hover {
+  background: #234d36;
+  border-color: #fde047;
+}
+
+[data-theme="christmas-day"] .btn.ghost {
+  background: #ffffff;
+  border: 1.5px solid rgba(185, 28, 28, 0.45);
+  color: #991b1b;
+  box-shadow: 0 4px 14px -4px rgba(185, 28, 28, 0.16);
+}
+
+[data-theme="christmas-day"] .btn.ghost:hover {
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+
+/* --- Scrollbars --- */
+[data-theme="christmas"]::-webkit-scrollbar,
+[data-theme="christmas-day"]::-webkit-scrollbar {
+  width: 10px;
+}
+
+[data-theme="christmas"]::-webkit-scrollbar-track {
+  background: #0a160f;
+}
+
+[data-theme="christmas-day"]::-webkit-scrollbar-track {
+  background: #fef2e4;
+}
+
+:is([data-theme="christmas"], [data-theme="christmas-day"])::-webkit-scrollbar-thumb {
+  background: repeating-linear-gradient(-45deg, #dc2626 0 5px, #fff 5px 10px);
+  border-radius: 8px;
+}

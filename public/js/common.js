@@ -1,17 +1,168 @@
 // Shared helpers for all pages.
 
 // ---- Theme ----
+// Always boot into the white default theme ("daylight") on page load;
+// other themes (midnight, christmas, christmas-day) are switched per-visit.
+let activeTheme = "daylight";
+
 function currentTheme() {
-  return localStorage.getItem("theme") || "daylight";
+  return activeTheme;
 }
 
 // Mirrors the --bg values in style.css for each theme. Kept in sync manually
 // since the browser chrome color can't read CSS custom properties itself.
-const THEME_COLORS = { daylight: "#f5f7fc", midnight: "#0b0f1a" };
+const THEME_COLORS = {
+  daylight: "#f5f7fc",
+  midnight: "#0b0f1a",
+  christmas: "#0e1d15",
+  "christmas-day": "#fffaf3",
+};
+const THEME_ORDER = ["daylight", "midnight", "christmas", "christmas-day"];
+const THEME_HINTS = {
+  daylight: "\uD83C\uDF19",
+  midnight: "\u2600\uFE0F",
+  christmas: "\u2600\uFE0F",
+  "christmas-day": "\uD83C\uDF19",
+};
+
+function isChristmasTheme(name) {
+  return name === "christmas" || name === "christmas-day";
+}
+
+function isChristmasSeason() {
+  const host = window.location.hostname || "";
+  const isStagingOrLocal =
+    host === "bangalore-convention-staging.amankumaryadavasasmd.workers.dev" ||
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    window.location.protocol === "file:";
+  if (isStagingOrLocal) return true;
+  // Production window: Dec 10 through Jan 2 (inclusive)
+  const now = new Date();
+  const m = now.getMonth();
+  const d = now.getDate();
+  return (m === 11 && d >= 10) || (m === 0 && d <= 2);
+}
+
+function syncChristmasEffects(name) {
+  if (!document.body) return;
+  let lights = document.getElementById("xmasLights");
+  let canvas = document.getElementById("xmasSnow");
+  if (isChristmasTheme(name)) {
+    if (!lights) {
+      lights = document.createElement("div");
+      lights.id = "xmasLights";
+      lights.className = "xmas-lights";
+      lights.setAttribute("aria-hidden", "true");
+      lights.innerHTML =
+        '<svg viewBox="0 0 1200 42" preserveAspectRatio="none">' +
+        '<path d="M0,6 Q75,24 150,8 T300,10 T450,8 T600,12 T750,8 T900,10 T1050,8 T1200,6" fill="none" stroke="#1a3a1a" stroke-width="2.5"/>' +
+        [
+          [45, 15, "#ef4444", "0s"], [120, 17, "#22c55e", ".3s"], [195, 14, "#eab308", ".6s"],
+          [270, 16, "#3b82f6", ".9s"], [345, 14, "#ef4444", ".2s"], [420, 16, "#22c55e", ".5s"],
+          [495, 15, "#eab308", ".8s"], [570, 17, "#f43f5e", "1.1s"], [645, 15, "#22c55e", ".4s"],
+          [720, 14, "#eab308", ".7s"], [795, 16, "#3b82f6", "1s"], [870, 15, "#ef4444", ".1s"],
+          [945, 17, "#22c55e", ".6s"], [1020, 14, "#eab308", ".9s"], [1095, 16, "#f43f5e", ".3s"],
+          [1165, 14, "#22c55e", ".7s"],
+        ].map(([cx, cy, c, d]) => `<circle class="xmas-bulb" cx="${cx}" cy="${cy}" r="5.5" fill="${c}" style="--glow:${c};animation-delay:${d}"/>`).join("") +
+        "</svg>";
+      document.body.prepend(lights);
+    }
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      canvas.id = "xmasSnow";
+      canvas.className = "xmas-snow";
+      canvas.setAttribute("aria-hidden", "true");
+      document.body.prepend(canvas);
+      const ctx = canvas.getContext("2d");
+      const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+      resize();
+      addEventListener("resize", resize);
+      const objects = ["\u2744", "\uD83C\uDF84", "\uD83C\uDF81", "\u2B50", "\uD83D\uDD14"];
+      const flakes = Array.from({ length: 36 }, (_, i) => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: Math.random() * 1.3 + 0.9, vy: Math.random() * 0.5 + 0.35,
+        vx: Math.random() * 0.35 - 0.175, o: Math.random() * 0.23 + 0.22,
+        obj: i % 3 === 0 ? objects[i % objects.length] : null,
+      }));
+      const bigGlyphs = ["\uD83C\uDF84", "\uD83C\uDF81", "\u26C4", "\uD83D\uDD14"];
+      const pickOuterX = (side) => {
+        const w = canvas.width;
+        return side === 0 ? w * (0.04 + Math.random() * 0.11) : w * (0.85 + Math.random() * 0.11);
+      };
+      // Big foreground-vivid objects fall occasionally through the outer left/right
+      // space (behind cards, buttons, and hero foreground)
+      const bigObjects = bigGlyphs.map((glyph, idx) => ({
+        glyph,
+        side: idx % 2,
+        x: pickOuterX(idx % 2),
+        y: -140 - idx * 360,
+        size: 38 + (idx % 2) * 8,
+        vy: 0.58 + (idx % 3) * 0.1,
+        o: 1,
+      }));
+      const tick = () => {
+        const activeTheme = document.documentElement.getAttribute("data-theme");
+        if (isChristmasTheme(activeTheme) && !document.hidden) {
+          const snowRgb = activeTheme === "christmas-day" ? "148,163,184" : "255,255,255";
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const b of bigObjects) {
+            if (b.y > -60) {
+              ctx.save();
+              ctx.globalAlpha = b.o;
+              ctx.font = `${b.size}px sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(b.glyph, b.x, b.y);
+              ctx.restore();
+            }
+            b.y += b.vy;
+            b.x += Math.sin(b.y * 0.006) * 0.22;
+            if (b.y > canvas.height + 80) {
+              b.y = -240 - Math.random() * 260;
+              b.side = Math.random() < 0.5 ? 0 : 1;
+              b.x = pickOuterX(b.side);
+            }
+          }
+          for (const f of flakes) {
+            if (f.obj) {
+              ctx.save();
+              ctx.globalAlpha = f.o;
+              ctx.font = `${Math.round(f.r * 3.6)}px sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillStyle = `rgb(${snowRgb})`;
+              ctx.fillText(f.obj, f.x, f.y);
+              ctx.restore();
+            } else {
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(${snowRgb},${f.o})`;
+              ctx.fill();
+            }
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(f.y * 0.008) * 0.25;
+            if (f.y > canvas.height + 5) { f.y = -5; f.x = Math.random() * canvas.width; }
+            if (f.x > canvas.width) f.x = 0;
+            if (f.x < 0) f.x = canvas.width;
+          }
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+}
 
 function applyTheme(name) {
+  if (isChristmasTheme(name) && !isChristmasSeason()) {
+    name = "daylight";
+  }
+  activeTheme = name;
   document.documentElement.setAttribute("data-theme", name);
-  localStorage.setItem("theme", name);
+  if (name === "daylight" || name === "midnight") {
+    localStorage.setItem("theme", name);
+  }
   // Tint the browser's own UI (address bar, and the status bar when
   // installed/opened as an app) to match the page instead of staying a
   // fixed color the theme toggle then clashes with.
@@ -20,11 +171,21 @@ function applyTheme(name) {
   // The theme control is the brand logo itself; the small corner badge on it
   // shows the theme a tap would switch TO.
   const hint = document.querySelector("#themeToggle .theme-hint");
-  if (hint) hint.textContent = name === "daylight" ? "\uD83C\uDF19" : "\u2600\uFE0F";
+  if (hint) hint.textContent = THEME_HINTS[name] || THEME_HINTS.daylight;
+  const chatTitle = document.querySelector("#chatPanel .chat-head-main strong");
+  if (chatTitle) {
+    chatTitle.textContent = isChristmasTheme(name) ? "Convention Santa \uD83C\uDF85" : "Convention Helper";
+  }
+  syncChristmasEffects(name);
 }
 
 function toggleTheme() {
-  applyTheme(currentTheme() === "midnight" ? "daylight" : "midnight");
+  const cur = currentTheme();
+  if (isChristmasTheme(cur)) {
+    applyTheme(cur === "christmas" ? "christmas-day" : "christmas");
+  } else {
+    applyTheme(cur === "daylight" ? "midnight" : "daylight");
+  }
 }
 
 // Apply the saved theme as early as possible.
@@ -735,6 +896,7 @@ function paintNav(active, opts) {
   const holder = document.getElementById("nav");
   if (!holder) return;
   holder.innerHTML = renderNav(active, opts);
+  applyTheme(currentTheme());
 
   const themeBtn = document.getElementById("themeToggle");
   if (themeBtn)
@@ -1748,6 +1910,7 @@ function mountMascot() {
   ];
   function say(txt, ms) {
     if (!bubble || isChatOpen()) return;
+    bubble.classList.remove("xmas-ask");
     bubble.textContent = txt || SAYS[Math.floor(Math.random() * SAYS.length)];
     bubble.classList.add("show");
     clearTimeout(bubble.__hideTimer);
@@ -1758,7 +1921,7 @@ function mountMascot() {
   function hideBubble() {
     if (!bubble) return;
     clearTimeout(bubble.__hideTimer);
-    bubble.classList.remove("show");
+    bubble.classList.remove("show", "xmas-ask");
   }
   function setForm(form) {
     fab.classList.toggle("as-box", form === "box");
@@ -2134,6 +2297,145 @@ function mountMascot() {
   });
 
   startShow(5000 + Math.random() * 1000);
+
+  // After ~1.8s on a normal theme during Christmas season (or staging/local),
+  // Santa pops up big in the center of the screen and invites the user.
+  if (isChristmasSeason() && !isChristmasTheme(currentTheme())) {
+    setTimeout(() => {
+      if (document.hidden || isChatOpen() || isChristmasTheme(currentTheme())) return;
+      if (document.querySelector(".xmas-santa-backdrop")) return;
+      window.__mascotSayUntil = Date.now() + 60000;
+      clearMoves();
+      hideBubble();
+      fab.classList.add("away");
+
+      const backdrop = document.createElement("div");
+      backdrop.className = "xmas-santa-backdrop";
+      backdrop.setAttribute("role", "dialog");
+      backdrop.setAttribute("aria-modal", "true");
+      backdrop.setAttribute("aria-label", "Christmas theme invitation");
+      backdrop.innerHTML =
+        '<div class="xmas-santa-modal">' +
+        '<div class="xmas-santa-stage is-santa">' + mascotHTML("dance") + "</div>" +
+        '<h3>festivals are here! \uD83C\uDF85</h3>' +
+        '<p>yo! I even put on my Santa suit for this \u2014 wanna <span class="xmas-hl">change theme</span> and try the Christmas look? \u2728</p>' +
+        '<div class="xmas-santa-actions">' +
+        '<button type="button" class="btn primary xmas-modal-yes">\uD83C\uDF84 Yes, change theme!</button>' +
+        '<button type="button" class="btn ghost xmas-modal-no">Nah, keep normal</button>' +
+        "</div>" +
+        "</div>";
+      document.body.appendChild(backdrop);
+      requestAnimationFrame(() => backdrop.classList.add("show"));
+
+      const closeModal = (restoreFab) => {
+        backdrop.classList.remove("show");
+        setTimeout(() => backdrop.remove(), 260);
+        if (restoreFab) {
+          fab.classList.remove("away");
+          setForm("box");
+          window.__mascotSayUntil = 0;
+        }
+      };
+
+      const santaScratchReveal = (targetTheme) => {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          applyTheme(targetTheme);
+          fab.classList.remove("away");
+          say("merry Christmas! \uD83C\uDF85\uD83C\uDF84", 2600);
+          window.__mascotSayUntil = 0;
+          return;
+        }
+        const oldBg = THEME_COLORS[currentTheme()] || THEME_COLORS.daylight;
+        const overlay = document.createElement("div");
+        overlay.className = "xmas-scratch-overlay";
+        const cvs = document.createElement("canvas");
+        cvs.width = innerWidth;
+        cvs.height = innerHeight;
+        overlay.appendChild(cvs);
+
+        const santa = document.createElement("div");
+        santa.className = "xmas-scratch-santa is-santa";
+        santa.setAttribute("aria-hidden", "true");
+        santa.innerHTML = '<span class="fm-rotor"></span>' + mascotHTML("dance");
+        overlay.appendChild(santa);
+        document.body.appendChild(overlay);
+
+        const ctx = cvs.getContext("2d");
+        ctx.fillStyle = oldBg;
+        ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+        // Switch the page underneath while the old-theme layer covers it,
+        // then let Santa slowly scratch away the cover to reveal Christmas.
+        applyTheme(targetTheme);
+        fab.classList.add("away");
+        window.__mascotSayUntil = Date.now() + 5200;
+
+        const duration = 4500;
+        const start = performance.now();
+        const brushR = Math.max(cvs.width, cvs.height) * 0.14;
+        let prevX = null;
+        let prevY = null;
+
+        const eraseAt = (x, y) => {
+          ctx.save();
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = brushR * 2;
+          ctx.beginPath();
+          if (prevX !== null) {
+            ctx.moveTo(prevX, prevY);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+          } else {
+            ctx.arc(x, y, brushR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+          prevX = x;
+          prevY = y;
+        };
+
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / duration);
+          const x = (0.5 + 0.48 * Math.sin(t * Math.PI * 5 - Math.PI / 2)) * cvs.width;
+          const y = (0.06 + 0.88 * t) * cvs.height;
+          const tilt = Math.cos(t * Math.PI * 5 - Math.PI / 2) * 14;
+          santa.style.left = x + "px";
+          santa.style.top = y + "px";
+          santa.style.transform = `translate(-50%, -50%) scale(2.1) rotate(${tilt.toFixed(1)}deg)`;
+          eraseAt(x, y);
+
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            overlay.style.opacity = "0";
+            setTimeout(() => {
+              overlay.remove();
+              fab.classList.remove("away");
+              say("merry Christmas! \uD83C\uDF85\uD83C\uDF84", 2600);
+              window.__mascotSayUntil = Date.now() + 2600;
+            }, 380);
+          }
+        };
+        requestAnimationFrame(step);
+      };
+
+      backdrop.querySelector(".xmas-modal-yes").addEventListener("click", () => {
+        const targetTheme = currentTheme() === "daylight" ? "christmas-day" : "christmas";
+        closeModal(false);
+        santaScratchReveal(targetTheme);
+      });
+
+      backdrop.querySelector(".xmas-modal-no").addEventListener("click", () => {
+        closeModal(true);
+      });
+
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeModal(true);
+      });
+    }, 1800);
+  }
 
   // When the chat opens, calm down and stay a plain chat button.
   const obs = new MutationObserver(() => {
@@ -3562,6 +3864,7 @@ function mountChat() {
           messages: history,
           voice,
           stream: true,
+          santa: isChristmasTheme(currentTheme()),
         }),
       });
       if (!res.ok || !res.body) throw new Error("stream " + res.status);

@@ -48,6 +48,24 @@
 
     <section class="hero">
       <div class="hero-grid"></div>
+      <div class="xmas-hero-tree" aria-hidden="true">
+        <svg width="460" height="540" viewBox="0 0 500 600">
+          <polygon points="250,30 160,180 340,180" fill="#15803d"/>
+          <polygon points="250,90 130,270 370,270" fill="#166534"/>
+          <polygon points="250,170 100,380 400,380" fill="#14532d"/>
+          <polygon points="250,260 80,480 420,480" fill="#052e16"/>
+          <rect x="220" y="480" width="60" height="80" rx="6" fill="#78350f"/>
+          <polygon points="250,15 258,35 280,35 262,48 268,68 250,55 232,68 238,48 220,35 242,35" fill="#fde047"/>
+          <circle class="xmas-tree-bulb" cx="210" cy="150" r="8" fill="#ef4444"/>
+          <circle class="xmas-tree-bulb" cx="290" cy="160" r="7" fill="#eab308"/>
+          <circle class="xmas-tree-bulb" cx="180" cy="240" r="9" fill="#3b82f6"/>
+          <circle class="xmas-tree-bulb" cx="310" cy="250" r="8" fill="#ef4444"/>
+          <circle class="xmas-tree-bulb" cx="150" cy="340" r="9" fill="#eab308"/>
+          <circle class="xmas-tree-bulb" cx="340" cy="330" r="8" fill="#f43f5e"/>
+          <circle class="xmas-tree-bulb" cx="130" cy="430" r="9" fill="#22c55e"/>
+          <circle class="xmas-tree-bulb" cx="370" cy="420" r="8" fill="#eab308"/>
+        </svg>
+      </div>
       <!-- B5: accent waves drifting along the hero floor. currentColor keeps
            them on-theme in daylight and midnight alike. -->
       <div class="hero-waves" aria-hidden="true">
@@ -57,6 +75,39 @@
         <svg class="w2" viewBox="0 0 1200 130" preserveAspectRatio="none" style="color: color-mix(in srgb, var(--accent-3) 16%, transparent)">
           <path d="M0,80 C180,40 360,115 540,80 C720,45 900,115 1080,80 C1140,68 1180,75 1200,78 L1200,130 L0,130 Z" fill="currentColor"/>
         </svg>
+      </div>
+      <!-- Solid-color trees & festive objects resting on the hero wave floor -->
+      <div class="xmas-ground-decor xmas-ground-left" aria-hidden="true">
+        <svg width="132" height="118" viewBox="0 0 132 118">
+          <polygon points="36,12 10,64 62,64" fill="#16a34a"/>
+          <polygon points="36,36 4,94 68,94" fill="#15803d"/>
+          <rect x="29" y="94" width="14" height="20" rx="2" fill="#78350f"/>
+          <polygon points="88,36 68,76 108,76" fill="#22c55e"/>
+          <polygon points="88,56 62,100 114,100" fill="#16a34a"/>
+          <rect x="83" y="100" width="10" height="14" rx="2" fill="#78350f"/>
+          <rect x="104" y="92" width="22" height="20" rx="3" fill="#dc2626"/>
+          <rect x="113" y="92" width="4" height="20" fill="#facc15"/>
+          <rect x="104" y="100" width="22" height="4" fill="#facc15"/>
+        </svg>
+      </div>
+      <div class="xmas-ground-decor xmas-ground-right" aria-hidden="true">
+        <svg width="132" height="118" viewBox="0 0 132 118">
+          <circle cx="34" cy="94" r="18" fill="#ffffff"/>
+          <circle cx="34" cy="68" r="13" fill="#ffffff"/>
+          <circle cx="30" cy="65" r="2" fill="#0f172a"/>
+          <circle cx="38" cy="65" r="2" fill="#0f172a"/>
+          <polygon points="34,68 43,70 34,72" fill="#f97316"/>
+          <rect x="23" y="51" width="22" height="4" rx="2" fill="#dc2626"/>
+          <rect x="26" y="39" width="16" height="12" rx="2" fill="#1e293b"/>
+          <rect x="22" y="79" width="24" height="5" rx="2" fill="#dc2626"/>
+          <polygon points="94,16 68,66 120,66" fill="#16a34a"/>
+          <polygon points="94,40 62,96 126,96" fill="#15803d"/>
+          <rect x="87" y="96" width="14" height="18" rx="2" fill="#78350f"/>
+        </svg>
+      </div>
+      <div class="xmas-merry-hang" aria-hidden="true">
+        <span class="xmas-merry-part p1">🎄 Merry Christmas</span>
+        <span class="xmas-merry-part p2">&amp; Happy Holidays! 🎄</span>
       </div>
       <!-- H4d+H4f hero: five letter tiles fall in with gravity and keep
            gently bobbing; the name drops down after they land. The tiles are
@@ -94,6 +145,15 @@
            Register page. Its CSS (.price-spot/.spot-*) is kept, so putting
            it back is just markup + the small JS block.) -->
     </section>
+
+    <div class="xmas-ornaments" aria-hidden="true">
+      <div class="xmas-ornament"><span class="xmas-string"></span><span class="xmas-ball">🔴</span></div>
+      <div class="xmas-ornament" style="animation-delay:.5s"><span class="xmas-string"></span><span class="xmas-ball">🟢</span></div>
+      <div class="xmas-ornament" style="animation-delay:1s"><span class="xmas-string"></span><span class="xmas-ball">🟡</span></div>
+      <div class="xmas-ornament" style="animation-delay:.3s"><span class="xmas-string"></span><span class="xmas-ball">🔵</span></div>
+      <div class="xmas-ornament" style="animation-delay:.8s"><span class="xmas-string"></span><span class="xmas-ball">🔴</span></div>
+      <div class="xmas-ornament" style="animation-delay:.6s"><span class="xmas-string"></span><span class="xmas-ball">🟢</span></div>
+    </div>
 
     <div class="container">
       <div class="section-head">

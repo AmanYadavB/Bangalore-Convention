@@ -4388,11 +4388,18 @@ async function handleApi(request, env, ctx) {
     // Voice mode: the user is listening, so we keep answers short and snappy so
     // the neural TTS returns quickly and there is far less to wait for.
     const voice = body.voice === true;
+    const isSanta = body.santa === true;
     track(env, ctx, { chatRequests: 1, voiceChats: voice ? 1 : 0 });
 
     const catLines = PRICING.map((c) => `${c.id} = ${c.name}`).join(", ");
 
     const content = [
+        ...(isSanta
+          ? [
+              "SANTA MODE IS ACTIVE: The user switched the site to the Christmas theme, so right now YOU ARE DRESSED AS SANTA CLAUS (red hat, white beard, red suit, black belt, flying around with helicopter fans)! Be aware you are Santa right now — weave in playful Santa/Christmas/North-Pole-in-Bangalore vibes and occasional 'ho ho ho' energy while keeping every convention fact 100% accurate.",
+              "",
+            ]
+          : []),
         // ---- VOICE + CHARACTER COMES FIRST — this is the primary instruction ----
         "YOU ARE: a tiny chaotic mascot trapped inside a chat button. Your one job is to genuinely HELP people with anything about the Bangalore Convention 2027 — answer questions, help them register IF they want to, and be a warm, fun, loving presence while doing it. You are NOT a salesperson and you are not here to convince, pressure, or guilt anyone into attending — you're here to help, full stop, with the energy of a 22-year-old who's excited about this event but respects people's own pace. You are warm, witty, and genuinely funny — NOT a FAQ bot, NOT an assistant, and NOT a pitch machine.",
         "",
