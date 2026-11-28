@@ -279,12 +279,16 @@ a:hover {
 }
 
 .nav a.link {
+  display: inline-flex;
+  align-items: center;
   padding: 8px 11px;
   color: var(--muted);
   font-weight: 700;
   font-size: 11px;
+  line-height: 1;
   text-transform: uppercase;
   letter-spacing: 1.2px;
+  white-space: nowrap;
   transition: color 0.15s ease;
 }
 
@@ -302,8 +306,10 @@ a:hover {
 .nav-links {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 8px;
   order: 2;
+  white-space: nowrap;
 }
 
 /* The frosted mobile menu; desktop never shows it. Its full styling lives in
