@@ -9,6 +9,7 @@ const CRITICAL_PAGES = [
   "login.html",
   "account.html",
   "about.html",
+  "venue.html",
   "privacy.html",
   "refund.html",
   "terms.html",

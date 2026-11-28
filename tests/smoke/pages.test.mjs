@@ -10,6 +10,7 @@ const PUBLIC_PAGES = [
   "/register.html",
   "/login.html",
   "/about.html",
+  "/venue.html",
   "/privacy.html",
   "/refund.html",
   "/terms.html",
