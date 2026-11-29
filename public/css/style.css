@@ -3932,10 +3932,14 @@ body.brochure-open { overflow: hidden; }
 }
 @container price-footer (max-width: 176px) {
   .pb-price-line { column-gap: 3px; }
-  .pb-advance { justify-content: stretch; padding-right: 2px; }
-  .pb-price-col.advance > span { white-space: normal; text-wrap: balance; line-height: 1.2; }
-  .pb-price-col.full { align-content: end; padding-left: 0; }
+  /* Let the caption use the space above the right-hand price. */
+  .pb-advance { grid-area: 1 / 1 / 2 / -1; border-right: 0; padding-right: 0; }
+  .pb-price-col.advance > span { line-height: 1.2; }
+  .pb-price-col.full { grid-area: 1 / 2; align-self: end; border-left: 1px solid var(--border); padding-left: 3px; }
   .pb-price-col.full > strong { font-size: clamp(14px, 10cqi, 17px); }
+}
+@media (max-width: 700px) {
+  .pb-advance-percent { display: none; }
 }
 .pb-price-meter { display: block; height: 4px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--text) 9%, transparent); }
 .pb-price-meter i { display: block; width: 30%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 50%, transparent); }
