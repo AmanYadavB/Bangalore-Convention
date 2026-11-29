@@ -234,6 +234,49 @@
       <div class="pburst-grid" id="pburstGrid"></div>
     </div>
 
+    <dialog class="pricing-tour" id="pricingTour" aria-labelledby="pricingTourTitle" aria-describedby="pricingTourCategory pricingTourPrice">
+      <header class="pricing-tour-header">
+        <div class="pricing-tour-heading">
+          <h2 id="pricingTourTitle"></h2>
+          <small id="pricingTourCategory"></small>
+        </div>
+        <div class="pricing-tour-price" id="pricingTourPrice">
+          <strong id="pricingTourTotal"></strong>
+          <span class="pricing-tour-advance" id="pricingTourAdvance">30% advance <b id="pricingTourAdvanceAmount"></b></span>
+        </div>
+        <a class="btn primary small" id="pricingTourRegister">Register</a>
+        <form method="dialog"><button class="pricing-tour-close" autofocus aria-label="Back to pricing" title="Back to pricing">✕</button></form>
+      </header>
+      <section class="pricing-gallery" id="pricingGallery" role="region" aria-roledescription="carousel" aria-labelledby="pricingTourTitle" hidden>
+        <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+          <defs>
+            <filter id="pricingLiftShadows" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+              <feComponentTransfer>
+                <feFuncR type="gamma" exponent=".64"/>
+                <feFuncG type="gamma" exponent=".64"/>
+                <feFuncB type="gamma" exponent=".64"/>
+              </feComponentTransfer>
+            </filter>
+          </defs>
+        </svg>
+        <div class="pricing-gallery-photos"></div>
+        <div class="pricing-gallery-footer">
+          <div class="pricing-gallery-description" aria-atomic="true">
+            <small class="pricing-gallery-count"></small>
+            <p class="pricing-gallery-caption"></p>
+          </div>
+          <div class="pricing-gallery-controls">
+            <button type="button" data-action="previous" aria-label="Previous photo"></button>
+            <button type="button" data-action="play" aria-label="Pause slideshow"></button>
+            <button type="button" data-action="next" aria-label="Next photo"></button>
+          </div>
+          <div class="pricing-gallery-track" aria-hidden="true"></div>
+        </div>
+      </section>
+      <iframe class="pricing-panorama" id="pricingTourFrame" title="RG Royal 360° tour" hidden
+              allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen" allowfullscreen></iframe>
+    </dialog>
+
     <!-- Attraction lightbox -->
     <div class="mem-lightbox" id="memLightbox">
       <button class="mem-x" type="button" aria-label="Close">✕</button>
@@ -249,6 +292,7 @@
     </div>
 
     <script src="js/common.js"></script>
+    <script src="js/pricing-gallery.js"></script>
     <script>
       mountNav("home");
 
@@ -311,6 +355,24 @@
         const burst = document.getElementById("pburst");
         const grid = document.getElementById("pburstGrid");
         const vpBtn = document.getElementById("viewPricingBtn");
+        const dialog = document.getElementById("pricingTour");
+        const frame = document.getElementById("pricingTourFrame");
+        // Set the default to "360" to restore the original viewer for every card.
+        const previewMode = new URLSearchParams(location.search).get("pricingPreview") || "gallery";
+        const gallery = previewMode === "360" ? null : createPricingGallery(dialog);
+        frame.hidden = Boolean(gallery);
+        const previewLabel = gallery ? "Photo gallery" : "360° view";
+        const hotel = "https://app.lapentor.com/sphere/rgroyalhotel";
+        const banquet = "https://app.lapentor.com/sphere/rgroyalbanquets";
+        // The hotel's tour names rooms by type. Show those names as previews
+        // while keeping the booking link tied to the selected occupancy.
+        const tours = {
+          "full-event": { title: "Convention hall", project: banquet, scene: "67a8a0dc0755d0ec370b0f14" },
+          "single-sharing": { title: "Suite preview", project: hotel, scene: "67a56c4cdb179032b6040b77" },
+          "twin-sharing": { title: "Standard room preview", project: hotel, scene: "67a56c9411519c56270171a4" },
+          "triple-sharing": { title: "Deluxe room preview", project: hotel, scene: "67a56c5e8917ce9b780fd9c2" },
+        };
+        const advanceFor = (price) => Math.round(Number(price || 0) * 0.3);
         grid.innerHTML = pricing
           .map((c, n) => {
             // A category with a real photo (RG Royal Hotel room/venue shots)
@@ -319,24 +381,66 @@
               ? `style="background-image:url(${c.image});background-size:cover;background-position:center"`
               : `style="--ph:${CAT_GRADS[n % CAT_GRADS.length]}"`;
             const face = c.image ? "" : CAT_ICONS[n % CAT_ICONS.length];
-            const adv = Math.round(Number(c.price || 0) * 0.3);
+            const adv = advanceFor(c.price);
+            const registerUrl = "register.html?category=" + encodeURIComponent(c.id);
             return `
-          <a class="pb-card" style="--i:${n}" href="register.html?category=${encodeURIComponent(c.id)}">
-            <span class="pb-ph" ${ph} aria-hidden="true">${face}</span>
-            <span class="pb-body"><b>${escapeHtml(c.name)}</b><small>${escapeHtml(
-              c.description || ""
-            )}</small></span>
-            <span class="pb-price-foot">
+          <div class="pb-card" style="--i:${n}">
+            <a class="pb-preview" href="${registerUrl}">
+              <span class="pb-ph" ${ph} aria-hidden="true">${face}${tours[c.id] ? `<span class="pb-tour-badge">${previewLabel}</span>` : ''}</span>
+              <span class="pb-body"><b>${escapeHtml(c.name)}</b><small>${escapeHtml(c.description || "")}</small></span>
+            </a>
+            <a class="pb-price-foot" href="${registerUrl}" aria-label="Register for ${escapeHtml(c.name)}, ${money(adv)} advance, ${money(c.price)} total">
               <span class="pb-price-line">
                 <span class="pb-advance">
-                  <span class="pb-price-col advance"><span>Reserve with<span class="pb-advance-percent"> 30%</span></span><strong>${money(adv)}</strong></span>
+                  <span class="pb-price-col advance"><span>Reserve now<span class="pb-advance-percent"> · 30%</span></span><strong>${money(adv)}</strong></span>
                 </span>
                 <span class="pb-price-col full"><strong>${money(c.price)}</strong></span>
               </span>
-            </span>
-          </a>`;
+            </a>
+          </div>`;
           })
           .join("");
+
+        let tourTrigger;
+        grid.querySelectorAll(".pb-preview").forEach((preview, i) => {
+          const category = pricing[i];
+          const tour = tours[category.id];
+          if (!tour) return;
+          preview.setAttribute("aria-haspopup", "dialog");
+          preview.setAttribute("aria-label", previewLabel + " for " + category.name);
+          if (gallery) {
+            const prepare = () => gallery.prepareCover(category.id);
+            preview.addEventListener("pointerenter", prepare);
+            preview.addEventListener("focus", prepare);
+            preview.addEventListener("pointerdown", prepare);
+          }
+          preview.addEventListener("click", (e) => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            tourTrigger = preview;
+            document.getElementById("pricingTourTitle").textContent = tour.title;
+            document.getElementById("pricingTourCategory").textContent = category.name + " · " + (gallery ? "Photos" : "360°");
+            document.getElementById("pricingTourTotal").textContent = money(category.price);
+            document.getElementById("pricingTourAdvanceAmount").textContent = money(advanceFor(category.price));
+            document.getElementById("pricingTourRegister").href = preview.href;
+            dialog.showModal();
+            if (gallery) {
+              gallery.open(category.id, preview.querySelector(".pb-ph").style.backgroundImage);
+            } else {
+              frame.title = "RG Royal 360° tour · " + tour.title;
+              frame.src = tour.project + "?scene=" + tour.scene;
+            }
+          });
+        });
+        dialog.addEventListener("click", (e) => {
+          if (e.target === dialog) dialog.close();
+        });
+        dialog.addEventListener("close", () => {
+          if (dialog.open) return;
+          gallery?.close();
+          frame.removeAttribute("src");
+          tourTrigger?.focus({ preventScroll: true });
+        });
 
         vpBtn.addEventListener("click", (e) => {
           e.preventDefault();
@@ -371,7 +475,7 @@
           });
         }
         document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") closeBurst();
+          if (e.key === "Escape" && !dialog.open) closeBurst();
         });
       })();
 
