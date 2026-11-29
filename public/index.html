@@ -319,12 +319,21 @@
               ? `style="background-image:url(${c.image});background-size:cover;background-position:center"`
               : `style="--ph:${CAT_GRADS[n % CAT_GRADS.length]}"`;
             const face = c.image ? "" : CAT_ICONS[n % CAT_ICONS.length];
+            const adv = Math.round(Number(c.price || 0) * 0.3);
             return `
           <a class="pb-card" style="--i:${n}" href="register.html?category=${encodeURIComponent(c.id)}">
             <span class="pb-ph" ${ph} aria-hidden="true">${face}</span>
             <span class="pb-body"><b>${escapeHtml(c.name)}</b><small>${escapeHtml(
               c.description || ""
-            )}</small><span class="pb-price">${money(c.price)}</span></span>
+            )}</small></span>
+            <span class="pb-price-foot">
+              <span class="pb-price-line">
+                <span class="pb-advance">
+                  <span class="pb-price-col advance"><span>Reserve with 30%</span><strong>${money(adv)}</strong></span>
+                </span>
+                <span class="pb-price-col full"><strong>${money(c.price)}</strong></span>
+              </span>
+            </span>
           </a>`;
           })
           .join("");

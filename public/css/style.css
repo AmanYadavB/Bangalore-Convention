@@ -3508,7 +3508,8 @@ select.dd-native {
 
 .pburst-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(150px, 215px));
+  width: min(100%, 474px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   padding: 64px 14px;
   transition: transform 0.15s ease-out;
@@ -3532,6 +3533,10 @@ select.dd-native {
   display: none;
 }
 
+.pb-card, .catcard {
+  --card-delay: calc(var(--i, 0) * 70ms);
+  --card-arrival: 700ms;
+}
 .pb-card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -3539,18 +3544,19 @@ select.dd-native {
   box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.35);
   overflow: hidden;
   color: var(--text);
-  display: block;
+  display: flex;
+  flex-direction: column;
   opacity: 0;
   transform: translate(var(--fx, 0px), var(--fy, -150px)) rotate(12deg) scale(0.2);
   /* the P2d spring: a big, playful overshoot on arrival */
-  transition: transform 0.7s cubic-bezier(0.2, 1.9, 0.4, 1), opacity 0.2s ease;
+  transition: transform var(--card-arrival) cubic-bezier(0.2, 1.9, 0.4, 1), opacity 0.2s ease;
   transition-delay: 0ms;
 }
 
 .pburst.open .pb-card {
   opacity: 1;
   transform: none;
-  transition-delay: calc(var(--i, 0) * 70ms);
+  transition-delay: var(--card-delay);
 }
 
 /* ---------- Convention brochure reader ---------- */
@@ -3824,31 +3830,37 @@ body.brochure-open { overflow: hidden; }
   border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
 }
 
+
 .pb-ph {
-  height: 100px;
+  height: 84px;
   display: grid;
   place-items: center;
-  font-size: 36px;
+  font-size: 32px;
   background: var(--ph, linear-gradient(140deg, var(--accent-3), var(--accent)));
   color: rgba(255, 255, 255, 0.95);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
 
 .pb-body {
-  display: block;
-  padding: 10px 14px 13px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 8px 12px 5px;
 }
 
 .pb-body b {
   display: block;
-  font-size: 14.5px;
+  font-size: 13.5px;
+  line-height: 1.2;
 }
 
 .pb-body small {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 11px;
+  line-height: 1.28;
   display: block;
-  min-height: 30px;
+  margin-top: 2px;
+  min-height: 22px;
 }
 
 .pb-price {
@@ -3856,6 +3868,83 @@ body.brochure-open { overflow: hidden; }
   font-weight: 800;
   font-size: 18px;
   margin-top: 4px;
+}
+
+/* Pricing preview value-meter: the price split is readable in one glance. */
+.pb-price-foot {
+  container: price-footer / inline-size;
+  display: grid;
+  gap: 3px;
+  margin-top: auto;
+  padding: 6px 10px 7px;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--accent) 4%, var(--card));
+}
+.pb-price-line { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
+.pb-price-col {
+  display: grid;
+  gap: 1px;
+  align-content: center;
+}
+.pb-price-col > span {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pb-price-col > strong {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.pb-price-col.advance > span { color: var(--accent); }
+.pb-price-col.advance > strong { color: color-mix(in srgb, var(--green) 82%, #064e3b); }
+.pb-price-col.full { justify-items: start; padding-left: 2px; text-align: left; }
+.pb-price-col.full > strong { color: var(--text); font-size: 18px; font-weight: 750; }
+.pb-card .pb-price-col > span { font-size: 9px; }
+.pb-advance {
+  display: grid;
+  place-content: center start;
+  text-align: left;
+  padding: 0 7px 0 2px;
+  border-right: 1px solid var(--border);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pburst.open .pb-price-col.advance, .catcard .pb-price-col.advance {
+    --offer-start: calc(var(--card-delay) + var(--card-arrival));
+    --offer-arrival: 360ms;
+    animation: pbOfferArrive var(--offer-arrival) ease-out var(--offer-start) backwards,
+               pbOfferDrift 5s ease-in-out calc(var(--offer-start) + var(--offer-arrival)) infinite;
+  }
+  @keyframes pbOfferArrive {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pbOfferDrift {
+    0%, 40%, 100% { transform: translateY(0); }
+    70% { transform: translateY(-1px); }
+  }
+}
+@container price-footer (max-width: 176px) {
+  .pb-price-line { grid-template-columns: 1fr; gap: 5px; }
+  .pb-advance {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0 0 4px 2px;
+  }
+}
+.pb-price-meter { display: block; height: 4px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--text) 9%, transparent); }
+.pb-price-meter i { display: block; width: 30%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 50%, transparent); }
+.pb-price-meter-copy { display: flex; justify-content: space-between; color: var(--muted); font-size: 7.5px; font-weight: 750; line-height: 1; }
+.pb-price-meter-copy span:first-child { color: var(--accent); }
+
+@media (max-width: 390px) {
+  .pb-price-col > strong { font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3941,13 +4030,82 @@ body.brochure-open { overflow: hidden; }
 .catcard {
   border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; cursor: pointer;
   background: var(--card); font: inherit; color: var(--text); text-align: left; padding: 0;
+  display: flex; flex-direction: column;
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
 .catcard:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
 .catcard.sel { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
-.catcard .cat-ph { height: 96px; display: grid; place-items: center; font-size: 24px; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
-.catcard .cat-nm { display: block; padding: 8px 11px 2px; font-size: 12.5px; font-weight: 700; }
-.catcard .cat-pr { display: block; padding: 0 11px 9px; font-size: 14.5px; font-weight: 800; }
+.catcard .cat-ph {
+  height: 78px;
+  display: grid; place-items: center; font-size: 24px; color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.catcard .cat-top-info {
+  display: flex; flex-direction: column; flex: 1; padding: 7px 11px 5px; gap: 2px;
+}
+.catcard .cat-nm { display: block; font-size: 12.5px; font-weight: 800; line-height: 1.2; }
+
+/* Option 6: Event Ticket Notch / Boarding Stub */
+.tk-full {
+  display: block;
+  margin-top: auto;
+  align-self: flex-end;
+  padding-top: 2px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--text);
+  white-space: nowrap;
+}
+.tk-perf {
+  display: block;
+  position: relative;
+  height: 1px;
+  border-top: 1.5px dashed var(--border);
+  margin: 0 9px;
+}
+.tk-perf::before,
+.tk-perf::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.catcard .tk-perf::before,
+.catcard .tk-perf::after {
+  background: var(--card);
+}
+.tk-perf::before { left: -15px; }
+.tk-perf::after { right: -15px; }
+.tk-stub {
+  margin-top: auto;
+  padding: 6px 11px 7px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tk-stub-lbl {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+.tk-stub-val {
+  font-size: 14.5px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.catcard .cat-price-foot { width: 100%; padding-inline-start: 9px; }
 
 .wiz-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
 .rev-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
