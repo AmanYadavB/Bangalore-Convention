@@ -3470,6 +3470,108 @@ select.dd-native {
 }
 
 /* ---------- "View Pricing" burst (P2d: spring pop + pointer tilt) ---------- */
+.pb-card .pb-ph { position: relative; }
+.pb-tour-badge {
+  position: absolute; bottom: 6px; right: 7px; padding: 2px 7px;
+  border-radius: 999px; background: rgba(15, 23, 42, .8); color: white;
+  font-size: 10px; font-weight: 700; text-shadow: none;
+}
+body:has(.pricing-tour[open]) { overflow: hidden; }
+.pricing-tour {
+  width: min(900px, calc(100% - 24px)); max-height: calc(100dvh - 24px);
+  padding: 0; border: 0; border-radius: 10px; overflow: auto; color: var(--text); background: var(--card);
+}
+.pricing-tour:has(.pricing-gallery:not([hidden])) {
+  width: min(820px, calc(100% - clamp(44px, 7vw, 72px)));
+}
+.pricing-tour::backdrop { background: rgba(10, 15, 28, .76); }
+.pricing-tour-header {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px;
+  padding: 4px 8px 4px 14px;
+}
+.pricing-tour-header small { display: block; color: var(--muted); font-size: 11px; font-weight: 650; }
+.pricing-tour-header h2 { margin: 0; font-size: clamp(15px, 2vw, 19px); line-height: 1.2; }
+.pricing-tour-price {
+  display: grid; margin-inline-end: 6px; font-variant-numeric: tabular-nums; line-height: 1.25;
+}
+.pricing-tour-price strong { font-size: 17px; }
+.pricing-tour-advance {
+  font-size: 12px; color: color-mix(in srgb, #4584ff 65%, var(--text)); white-space: nowrap;
+}
+.pricing-tour-advance b { color: color-mix(in srgb, var(--green) 75%, var(--text)); }
+.pricing-tour-close {
+  width: 44px; height: 44px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.pricing-panorama {
+  display: block; width: 100%; height: min(56vw, 56dvh, 500px); border: 0; background: var(--bg);
+}
+.pricing-panorama:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pricing-gallery {
+  position: relative; isolation: isolate; overflow: hidden; color: white; background: #191713;
+  height: min(68dvh, 560px);
+  touch-action: pan-y pinch-zoom;
+}
+@media (max-width: 600px) {
+  .pricing-tour-header { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 2px; }
+  .pricing-tour-price {
+    grid-column: 1 / -1; grid-row: 2; display: flex; align-items: baseline;
+    flex-wrap: wrap; gap: 2px 9px; margin: 0 0 4px;
+  }
+  .pricing-panorama { height: min(54dvh, 420px); }
+  .pricing-gallery { height: min(62dvh, 510px); }
+}
+.pricing-gallery-photos { position: absolute; inset: 0; isolation: isolate; }
+.pricing-gallery-photos img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  /* Add the fading layers so the stage doesn't darken halfway through a crossfade. */
+  mix-blend-mode: plus-lighter;
+  opacity: 0; transition: opacity .85s ease-in-out;
+}
+.pricing-gallery-photos .lift-shadows { filter: url(#pricingLiftShadows); }
+.pricing-gallery-photos img[aria-hidden="false"] { opacity: 1; }
+.pricing-gallery-overlay {
+  position: absolute; inset: auto 0 0; display: grid; align-items: end;
+  grid-template-columns: minmax(0, 1fr) auto; gap: 14px 12px; pointer-events: none;
+  padding: 0 clamp(14px, 3.5vw, 32px) clamp(14px, 2.5vw, 24px);
+}
+.pricing-gallery-description {
+  justify-self: start; padding: 6px 10px; border-radius: 8px; background: rgb(18 19 24 / 68%);
+}
+.pricing-gallery-count { font-size: 11px; letter-spacing: .13em; font-variant-numeric: tabular-nums; }
+.pricing-gallery-caption {
+  margin: 3px 0 0; color: white; font-size: clamp(17px, 2.4vw, 26px); font-weight: 650; line-height: 1.15;
+}
+.pricing-gallery-controls {
+  display: flex; align-items: center; border-radius: 24px; pointer-events: auto;
+  background: rgb(18 19 24 / 75%);
+}
+.pricing-gallery-controls button {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0;
+  border-radius: 50%; background: transparent; color: white; cursor: pointer;
+}
+.pricing-gallery-controls button:hover { background: rgb(255 255 255 / 16%); }
+.pricing-gallery-controls button:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+.pricing-gallery-controls button::before { content: ""; box-sizing: border-box; }
+.pricing-gallery-controls [data-action="previous"]::before,
+.pricing-gallery-controls [data-action="next"]::before {
+  width: 10px; height: 10px; border-top: 2px solid; border-right: 2px solid; transform: rotate(45deg);
+}
+.pricing-gallery-controls [data-action="previous"]::before { transform: rotate(-135deg); }
+.pricing-gallery-controls [data-action="play"]::before {
+  border-block: 7px solid transparent; border-left: 11px solid currentColor;
+}
+.pricing-gallery-controls [data-action="play"].is-playing::before {
+  width: 11px; height: 13px; border: 0; border-inline: 3px solid currentColor;
+}
+.pricing-gallery-track { display: flex; grid-column: 1 / -1; gap: 5px; filter: drop-shadow(0 1px 2px #191713); }
+.pricing-gallery-track span {
+  flex: 1; height: 3px; border-radius: 3px; background: rgb(255 255 255 / 32%);
+  transition: background .45s, flex-grow .65s ease;
+}
+.pricing-gallery-track .is-current { flex-grow: 1.7; background: white; }
+@media (prefers-reduced-motion: reduce) {
+  .pricing-gallery-photos img, .pricing-gallery-track span { transition: none; }
+}
 .pburst {
   position: fixed;
   inset: 0;
@@ -3829,6 +3931,11 @@ body.brochure-open { overflow: hidden; }
   color: var(--text);
   border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
 }
+
+.pb-preview { display: flex; flex: 1; flex-direction: column; color: inherit; }
+.pb-preview:hover { color: inherit; }
+.pb-card > a:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.pb-card > .pb-price-foot { min-height: 44px; }
 
 
 .pb-ph {
