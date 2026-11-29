@@ -319,10 +319,16 @@
           d.innerHTML =
             `<div class="cat-choice">` +
             PRICING.map(
-              (c, i) =>
-                `<button class="catcard${state.sel === i ? " sel" : ""}" data-i="${i}" type="button">` +
+              (c, i) => {
+                const adv = advanceAmt(c.price);
+                return `<button class="catcard${state.sel === i ? " sel" : ""}" style="--i:${i}" data-i="${i}" type="button">` +
                 `<span class="cat-ph" style="${bandStyle(c, i)}">${bandFace(c, i)}</span>` +
-                `<span class="cat-nm">${escapeHtml(c.name)}</span><span class="cat-pr">${money(c.price)}</span></button>`
+                `<span class="cat-top-info"><span class="cat-nm">${escapeHtml(c.name)}</span></span>` +
+                `<span class="pb-price-foot cat-price-foot"><span class="pb-price-line">
+                  <span class="pb-advance"><span class="pb-price-col advance"><span>Reserve with<span class="pb-advance-percent"> 30%</span></span><strong>${money(adv)}</strong></span></span>
+                  <span class="pb-price-col full"><strong>${money(c.price)}</strong></span>
+                </span></span></button>`;
+              }
             ).join("") +
             `</div>`;
           d.querySelectorAll(".catcard").forEach((b) =>
@@ -487,7 +493,12 @@
         try {
           PRICING = await api("/api/pricing");
           // ?category= lands directly on the details step, ticket pre-stamped.
-          const preset = new URLSearchParams(location.search).get("category");
+          const qs = new URLSearchParams(location.search);
+          const preset = qs.get("category");
+          const presetPlan = qs.get("plan");
+          if (presetPlan === "advance" || presetPlan === "full") {
+            state.paymentOption = presetPlan;
+          }
           const presetIdx = PRICING.findIndex((c) => c.id === preset);
           if (presetIdx !== -1) {
             state.sel = presetIdx;
