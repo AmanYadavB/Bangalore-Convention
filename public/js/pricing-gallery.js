@@ -1,29 +1,30 @@
-// Room photographs follow RG Royal's own Standard, Deluxe and Suite galleries.
+// Standard room photos and convention hall views:
 // https://www.rghotels.in/rg-royal/rooms.html
 // https://www.rghotels.in/rg-royal/weddings.html
-// The hall and Deluxe covers use originals from rgroyalhotels.com. The Standard
-// cover is a still from RG Royal's Lapentor Standard room scene.
+// Hall, Deluxe and Suite covers use originals from rgroyalhotels.com.
+// The other Deluxe and Suite views and the Standard cover use labeled scenes
+// from https://app.lapentor.com/sphere/rgroyalhotel.
 function createPricingGallery(dialog) {
   const photos = {
     "full-event": [
-      ["img/pricing-gallery/hall-seating.webp", "Conference seating", "Rows of red conference chairs face the stage beneath chandeliers."],
-      ["img/pricing-gallery/hall-entrance.webp", "The hall entrance", "Wood-panelled double doors open into the convention hall.", "lift-shadows"],
-      ["img/pricing-gallery/hall-dining.webp", "The dining hall", "Long dining tables extend across the adjoining event space.", "lift-shadows"],
+      ["img/pricing-gallery/hall-seating.webp", "68% 52%", "Conference seating", "Rows of red conference chairs face the stage beneath chandeliers."],
+      ["img/pricing-gallery/hall-entrance.webp", "50% 57%", "The hall entrance", "Wood-panelled double doors open into the convention hall.", "lift-shadows"],
+      ["img/pricing-gallery/hall-dining.webp", "49% 61%", "The dining hall", "Long dining tables extend across the adjoining event space.", "lift-shadows"],
     ],
     "twin-sharing": [
-      ["img/pricing-gallery/standard-1.webp", "The bedroom layout", "The bed sits against a gold patterned wall beside a curtained window."],
-      ["img/pricing-gallery/standard-2.webp", "The bedside view", "A wide view across the bed, bedside lamps and mirrored wall.", "lift-shadows"],
-      ["img/pricing-gallery/standard-3.webp", "The seating corner", "Two armchairs and a low table stand beside the window curtains.", "lift-shadows"],
+      ["img/pricing-gallery/standard-1.webp", "62% 65%", "The bedroom layout", "The bed sits against a gold patterned wall beside a curtained window."],
+      ["img/pricing-gallery/standard-2.webp", "38% 67%", "The bedside view", "A wide view across the bed, bedside lamps and mirrored wall.", "lift-shadows"],
+      ["img/pricing-gallery/standard-3.webp", "40% 63%", "The seating corner", "Two armchairs and a low table stand beside the window curtains.", "lift-shadows"],
     ],
     "triple-sharing": [
-      ["img/pricing-gallery/deluxe-1.webp", "The bedroom layout", "The bed faces a recessed television wall, with a window at the far end."],
-      ["img/pricing-gallery/deluxe-2.webp", "Across the bedroom", "A view from the foot of the bed toward the desk and entryway.", "lift-shadows"],
-      ["img/pricing-gallery/deluxe-3.webp", "The window seating", "Armchairs beside the curtains overlook the bed and its copper-toned headboard wall.", "lift-shadows"],
+      ["img/pricing-gallery/deluxe-1.webp", "33% 63%", "The bedroom layout", "The bed faces a recessed television wall, with a window at the far end."],
+      ["img/pricing-gallery/deluxe-2.webp", "59% 58%", "The writing desk", "A chair and writing desk sit beside the entry, beneath a long wall mirror."],
+      ["img/pricing-gallery/deluxe-3.webp", "43% 54%", "The media wall", "A television and low console face the bed, with a floor lamp by the curtains."],
     ],
     "single-sharing": [
-      ["img/pricing-gallery/suite-1.webp", "A view from the entrance", "A view down the suite, with the television on the left and the bed on the right.", "lift-shadows"],
-      ["img/pricing-gallery/suite-2.webp", "The media wall", "The television and long console face the bed across the room.", "lift-shadows"],
-      ["img/pricing-gallery/suite-3.webp", "Beside the window", "Bedside lamps and a pair of armchairs frame the curtained end of the bedroom.", "lift-shadows"],
+      ["img/pricing-gallery/suite-1.webp", "39% 60%", "The suite bedroom", "The bed sits beneath a copper-toned patterned wall, with an armchair in the foreground."],
+      ["img/pricing-gallery/suite-2.webp", "71% 78%", "The separate living area", "Two red armchairs sit beside a small table in the suite's living area."],
+      ["img/pricing-gallery/suite-3.webp", "68% 76%", "The bedroom seating", "Two pale armchairs flank a table beside the bedroom curtains."],
     ],
   };
   const stage = dialog.querySelector(".pricing-gallery");
@@ -58,23 +59,22 @@ function createPricingGallery(dialog) {
 
   function show(next) {
     index = (next + slides.length) % slides.length;
-    const [, label] = slides[index];
-    Array.from(strip.children).forEach((img, i) => {
-      img.setAttribute("aria-hidden", String(i !== index));
+    const [, , label] = slides[index];
+    Array.from(strip.children).forEach((slide, i) => {
+      slide.setAttribute("aria-hidden", String(i !== index));
       track.children[i].classList.toggle("is-current", i === index);
     });
     count.textContent = String(index + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
     caption.textContent = label;
     // Hold the outgoing image at its current angle while it fades.
     pan?.pause();
-    const incoming = strip.children[index];
+    const incoming = strip.children[index].querySelector(".pricing-gallery-image");
     incoming.getAnimations().find(animation => animation.id === "gallery-pan")?.cancel();
     pan = null;
     if (!reducedMotion.matches) {
-      const direction = index % 2 ? -1 : 1;
       pan = incoming.animate([
-        { transform: "scale(1.025)" },
-        { transform: `scale(1.10) translateX(${direction * 1.4}%)` },
+        { transform: "scale(1)" },
+        { transform: "scale(1.012)" },
       ], { id: "gallery-pan", duration: interval + 900, fill: "both", easing: "ease-in-out" });
       caption.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
         { duration: 420, easing: "ease-out" });
@@ -124,14 +124,22 @@ function createPricingGallery(dialog) {
       slides = photos[category];
       strip.replaceChildren();
       track.replaceChildren();
-      slides.forEach(([src, , alt, toneClass]) => {
+      slides.forEach(([src, position, , alt, toneClass]) => {
+        const slide = document.createElement("picture");
+        slide.className = "pricing-gallery-slide";
+        const portrait = document.createElement("source");
+        portrait.media = "(max-width: 600px) and (orientation: portrait)";
+        portrait.srcset = src.replace(".webp", "-portrait.webp");
         const img = new Image();
+        img.className = "pricing-gallery-image";
+        img.style.setProperty("--crop-position", position);
         img.alt = alt;
         if (toneClass) img.classList.add(toneClass);
         img.draggable = false;
+        slide.append(portrait, img);
         img.srcset = src.replace(".webp", "-hd.webp") + " 2x";
         img.src = src;
-        strip.append(img);
+        strip.append(slide);
         track.append(document.createElement("span"));
       });
       stage.hidden = false;

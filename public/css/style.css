@@ -3487,7 +3487,7 @@ body:has(.pricing-tour[open]) { overflow: hidden; }
 .pricing-tour::backdrop { background: rgba(10, 15, 28, .76); }
 .pricing-tour-header {
   display: grid; grid-template-areas: "heading price register close";
-  grid-template-columns: minmax(0, 1.4fr) minmax(max-content, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) max-content auto auto;
   align-items: center; gap: 4px 12px; padding: 6px clamp(14px, 3.5vw, 32px);
 }
 .pricing-tour-heading, .pricing-tour-price { display: grid; gap: 2px; text-align: start; }
@@ -3512,7 +3512,7 @@ body:has(.pricing-tour[open]) { overflow: hidden; }
 }
 .pricing-panorama:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .pricing-gallery {
-  position: relative; isolation: isolate; overflow: hidden; color: white; background: #191713;
+  position: relative; isolation: isolate; overflow: hidden; color: white; background: var(--card);
   height: min(68dvh, 560px);
   touch-action: pan-y pinch-zoom;
 }
@@ -3525,18 +3525,26 @@ body:has(.pricing-tour[open]) { overflow: hidden; }
   .pricing-gallery { height: min(62dvh, 510px); }
 }
 .pricing-gallery-photos { position: absolute; inset: 0; isolation: isolate; }
-.pricing-gallery-photos img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+.pricing-gallery-slide {
+  position: absolute; inset: 0; overflow: hidden;
   /* Add the fading layers so the stage doesn't darken halfway through a crossfade. */
   mix-blend-mode: plus-lighter;
   opacity: 0; transition: opacity .85s ease-in-out;
 }
+.pricing-gallery-image {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  object-position: var(--crop-position, center);
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  /* The portrait files already have their subject placed in the frame. */
+  .pricing-gallery-image { object-position: center; }
+}
 .pricing-gallery-photos .lift-shadows { filter: url(#pricingLiftShadows); }
-.pricing-gallery-photos img[aria-hidden="false"] { opacity: 1; }
-.pricing-gallery-overlay {
-  position: absolute; inset: auto 0 0; display: grid; align-items: end;
-  grid-template-columns: minmax(0, 1fr) auto; gap: 14px 12px; pointer-events: none;
-  padding: 0 clamp(14px, 3.5vw, 32px) clamp(14px, 2.5vw, 24px);
+.pricing-gallery-slide[aria-hidden="false"] { opacity: 1; }
+.pricing-gallery-footer {
+  position: absolute; inset: auto 0 0; z-index: 1;
+  display: grid; align-items: end; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px;
+  padding: 24px clamp(14px, 3.5vw, 32px) 12px;
 }
 .pricing-gallery-description {
   justify-self: start; padding: 6px 10px; border-radius: 8px; background: rgb(18 19 24 / 68%);
@@ -3574,7 +3582,7 @@ body:has(.pricing-tour[open]) { overflow: hidden; }
 }
 .pricing-gallery-track .is-current { flex-grow: 1.7; background: white; }
 @media (prefers-reduced-motion: reduce) {
-  .pricing-gallery-photos img, .pricing-gallery-track span { transition: none; }
+  .pricing-gallery-slide, .pricing-gallery-track span { transition: none; }
 }
 .pburst {
   position: fixed;
