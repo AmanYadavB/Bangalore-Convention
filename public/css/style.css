@@ -3484,7 +3484,11 @@ body:has(.pricing-tour[open]) { overflow: hidden; }
 .pricing-tour:has(.pricing-gallery:not([hidden])) {
   width: min(820px, calc(100% - clamp(44px, 7vw, 72px)));
 }
-.pricing-tour::backdrop { background: rgba(10, 15, 28, .76); }
+.pricing-tour::backdrop {
+  background: rgba(10, 15, 28, .4);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
 .pricing-tour-header {
   display: grid; grid-template-areas: "heading price register close";
   grid-template-columns: minmax(0, 1fr) max-content auto auto;
@@ -3527,6 +3531,7 @@ body:has(.pricing-tour[open]) { overflow: hidden; }
 .pricing-gallery-photos { position: absolute; inset: 0; isolation: isolate; }
 .pricing-gallery-slide {
   position: absolute; inset: 0; overflow: hidden;
+  background-size: cover; background-position: center;
   /* Add the fading layers so the stage doesn't darken halfway through a crossfade. */
   mix-blend-mode: plus-lighter;
   opacity: 0; transition: opacity .85s ease-in-out;

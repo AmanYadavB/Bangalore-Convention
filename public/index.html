@@ -408,6 +408,12 @@
           if (!tour) return;
           preview.setAttribute("aria-haspopup", "dialog");
           preview.setAttribute("aria-label", previewLabel + " for " + category.name);
+          if (gallery) {
+            const prepare = () => gallery.prepareCover(category.id);
+            preview.addEventListener("pointerenter", prepare);
+            preview.addEventListener("focus", prepare);
+            preview.addEventListener("pointerdown", prepare);
+          }
           preview.addEventListener("click", (e) => {
             if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
@@ -419,7 +425,7 @@
             document.getElementById("pricingTourRegister").href = preview.href;
             dialog.showModal();
             if (gallery) {
-              gallery.open(category.id);
+              gallery.open(category.id, preview.querySelector(".pb-ph").style.backgroundImage);
             } else {
               frame.title = "RG Royal 360° tour · " + tour.title;
               frame.src = tour.project + "?scene=" + tour.scene;

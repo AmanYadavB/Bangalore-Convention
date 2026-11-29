@@ -36,12 +36,61 @@ function createPricingGallery(dialog) {
   const play = stage.querySelector('[data-action="play"]');
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const interval = 4500;
+  const covers = new Map();
   let slides = [];
   let index = 0;
   let playing = false;
   let timer;
   let pan;
   let touchStart;
+
+  function loadSlide(slide, src, priority) {
+    const img = slide.lastElementChild;
+    img.fetchPriority = priority;
+    if (img.hasAttribute("src")) return;
+    slide.firstElementChild.srcset = src.replace(".webp", "-portrait.webp");
+    img.srcset = src.replace(".webp", "-hd.webp") + " 2x";
+    img.src = src;
+  }
+
+  function prepareNext() {
+    const next = (index + 1) % slides.length;
+    loadSlide(strip.children[next], slides[next][0], "low");
+  }
+
+  function makeSlide([, position, , alt, toneClass]) {
+    const slide = document.createElement("picture");
+    slide.className = "pricing-gallery-slide";
+    const portrait = document.createElement("source");
+    portrait.media = "(max-width: 600px) and (orientation: portrait)";
+    const img = new Image();
+    img.className = "pricing-gallery-image";
+    img.style.setProperty("--crop-position", position);
+    img.alt = alt;
+    if (toneClass) img.classList.add(toneClass);
+    img.draggable = false;
+    slide.append(portrait, img);
+    const ready = () => {
+      if (!stage.hidden && strip.children[index] === slide) {
+        prepareNext();
+        syncPlayback();
+      }
+    };
+    img.addEventListener("load", ready);
+    img.addEventListener("error", ready);
+    return slide;
+  }
+
+  function prepareCover(category) {
+    let cover = covers.get(category);
+    const img = cover?.lastElementChild;
+    if (!cover || (img.complete && !img.naturalWidth)) {
+      cover = makeSlide(photos[category][0]);
+      covers.set(category, cover);
+    }
+    loadSlide(cover, photos[category][0][0], "high");
+    return cover;
+  }
 
   function syncPlayback() {
     clearTimeout(timer);
@@ -51,7 +100,9 @@ function createPricingGallery(dialog) {
     description.setAttribute("aria-live", playing ? "off" : "polite");
     if (playing && dialog.open && !document.hidden) {
       pan?.play();
-      timer = setTimeout(() => show(index + 1), interval);
+      if (strip.children[index]?.lastElementChild.complete) {
+        timer = setTimeout(() => show(index + 1), interval);
+      }
     } else {
       pan?.pause();
     }
@@ -68,7 +119,10 @@ function createPricingGallery(dialog) {
     caption.textContent = label;
     // Hold the outgoing image at its current angle while it fades.
     pan?.pause();
-    const incoming = strip.children[index].querySelector(".pricing-gallery-image");
+    const slide = strip.children[index];
+    loadSlide(slide, slides[index][0], "high");
+    const incoming = slide.lastElementChild;
+    if (incoming.complete) prepareNext();
     incoming.getAnimations().find(animation => animation.id === "gallery-pan")?.cancel();
     pan = null;
     if (!reducedMotion.matches) {
@@ -120,26 +174,15 @@ function createPricingGallery(dialog) {
   });
 
   return {
-    open(category) {
+    prepareCover,
+    open(category, thumbnail) {
       slides = photos[category];
       strip.replaceChildren();
       track.replaceChildren();
-      slides.forEach(([src, position, , alt, toneClass]) => {
-        const slide = document.createElement("picture");
-        slide.className = "pricing-gallery-slide";
-        const portrait = document.createElement("source");
-        portrait.media = "(max-width: 600px) and (orientation: portrait)";
-        portrait.srcset = src.replace(".webp", "-portrait.webp");
-        const img = new Image();
-        img.className = "pricing-gallery-image";
-        img.style.setProperty("--crop-position", position);
-        img.alt = alt;
-        if (toneClass) img.classList.add(toneClass);
-        img.draggable = false;
-        slide.append(portrait, img);
-        img.srcset = src.replace(".webp", "-hd.webp") + " 2x";
-        img.src = src;
-        strip.append(slide);
+      const cover = prepareCover(category);
+      cover.style.backgroundImage = thumbnail;
+      slides.forEach((photo, i) => {
+        strip.append(i === 0 ? cover : makeSlide(photo));
         track.append(document.createElement("span"));
       });
       stage.hidden = false;
