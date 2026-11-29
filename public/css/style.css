@@ -3486,17 +3486,22 @@ body:has(.pricing-tour[open]) { overflow: hidden; }
 }
 .pricing-tour::backdrop { background: rgba(10, 15, 28, .76); }
 .pricing-tour-header {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px;
-  padding: 4px 8px 4px 14px;
+  display: grid; grid-template-areas: "heading price register close";
+  grid-template-columns: minmax(0, 1.4fr) minmax(max-content, 1fr) auto auto;
+  align-items: center; gap: 4px 12px; padding: 6px clamp(14px, 3.5vw, 32px);
 }
-.pricing-tour-header small { display: block; color: var(--muted); font-size: 11px; font-weight: 650; }
-.pricing-tour-header h2 { margin: 0; font-size: clamp(15px, 2vw, 19px); line-height: 1.2; }
-.pricing-tour-price {
-  display: grid; margin-inline-end: 6px; font-variant-numeric: tabular-nums; line-height: 1.25;
+.pricing-tour-heading, .pricing-tour-price { display: grid; gap: 2px; text-align: start; }
+.pricing-tour-heading { grid-area: heading; }
+.pricing-tour-price { grid-area: price; font-variant-numeric: tabular-nums; }
+.pricing-tour-header > .btn { grid-area: register; justify-self: end; }
+.pricing-tour-header > form { grid-area: close; justify-self: end; margin: 0; }
+.pricing-tour-heading h2, .pricing-tour-price > strong {
+  margin: 0; font: 700 clamp(16px, 2vw, 19px)/1.2 var(--font-display);
 }
-.pricing-tour-price strong { font-size: 17px; }
+.pricing-tour-heading small, .pricing-tour-advance { font-size: 12px; line-height: 1.25; }
+.pricing-tour-heading small { color: var(--muted); font-weight: 650; }
 .pricing-tour-advance {
-  font-size: 12px; color: color-mix(in srgb, #4584ff 65%, var(--text)); white-space: nowrap;
+  color: color-mix(in srgb, #4584ff 65%, var(--text)); white-space: nowrap;
 }
 .pricing-tour-advance b { color: color-mix(in srgb, var(--green) 75%, var(--text)); }
 .pricing-tour-close {
@@ -3512,10 +3517,9 @@ body:has(.pricing-tour[open]) { overflow: hidden; }
   touch-action: pan-y pinch-zoom;
 }
 @media (max-width: 600px) {
-  .pricing-tour-header { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 2px; }
-  .pricing-tour-price {
-    grid-column: 1 / -1; grid-row: 2; display: flex; align-items: baseline;
-    flex-wrap: wrap; gap: 2px 9px; margin: 0 0 4px;
+  .pricing-tour-header {
+    grid-template-areas: "heading heading close" "price register register";
+    grid-template-columns: minmax(0, 1fr) auto auto;
   }
   .pricing-panorama { height: min(54dvh, 420px); }
   .pricing-gallery { height: min(62dvh, 510px); }
