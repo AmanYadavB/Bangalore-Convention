@@ -45,12 +45,8 @@ function isDoomsdaySeason() {
     host === "localhost" ||
     host === "127.0.0.1" ||
     window.location.protocol === "file:";
-  if (isStagingOrLocal) return true;
-  // Production window: Dec 10 through Jan 2 (shown only if user declines Christmas)
-  const now = new Date();
-  const m = now.getMonth();
-  const d = now.getDate();
-  return (m === 11 && d >= 10) || (m === 0 && d <= 2);
+  // Doomsday is strictly staging/local only — never enabled in production.
+  return isStagingOrLocal;
 }
 
 function isChristmasSeason() {
